@@ -14,7 +14,7 @@
  * sanitizer report.
  *
  * The harness reads each message itself, from the layout captured live from an X-Touch (the
- * MACKIE_HS_* exchange in include/mackie/mackie.h), and every check holds the library to that
+ * MACKIE_HS_* exchange in include/mackie/protocol.h), and every check holds the library to that
  * reading. No expected value comes from the library.
  *
  * Properties, each an abort() in a check_ function:
@@ -29,7 +29,7 @@
  *     byte is 7-bit, a challenge shorter than 4 reads as if padded with zeros, and bytes past
  *     the fourth do not count.
  */
-#include <mackie/mackie_codec.h>
+#include <mackie/codec.h>
 
 #include "fuzz.h"
 
@@ -58,7 +58,7 @@ FUZZ_CHECK check_handshake(const uint8_t *msg, size_t len, uint8_t model)
 
 	/* A message that is not F0 00 00 66 <model> <sub> ... F7 of six bytes at least is of
 	 * another kind, and the result is left as it was.
-	 * contract: include/mackie/mackie_codec.h mackie_handshake_decode; mackie.h MACKIE_HS_*
+	 * contract: include/mackie/codec.h mackie_handshake_decode; mackie.h MACKIE_HS_*
 	 * mutant: src/mackie_sysex.c:144 `msg[4] != model` -> `0`
 	 * input: other-model
 	 * mutant: src/mackie_sysex.c:144 `msg[3] != MACKIE_MANUFACTURER_2` -> `0`
@@ -76,13 +76,13 @@ FUZZ_CHECK check_handshake(const uint8_t *msg, size_t len, uint8_t model)
 	if (nc > SPEC_CHALLENGE)
 		nc = SPEC_CHALLENGE;
 	/* The sub is the sixth byte, F7 itself when the message ends there.
-	 * contract: include/mackie/mackie.h, the handshake exchange; mackie_codec.h struct mackie_handshake
+	 * contract: include/mackie/protocol.h, the handshake exchange; mackie_codec.h struct mackie_handshake
 	 * mutant: src/mackie_sysex.c:148 `.sub = msg[5]` -> `.sub = msg[4]`
 	 * input: query */
 	if (rc != SPEC_OK || h.sub != msg[5])
 		abort();
 	/* The serial is the first 7 bytes of the body, as many as there are.
-	 * contract: include/mackie/mackie_codec.h mackie_handshake_decode; mackie.h MACKIE_SERIAL_LEN
+	 * contract: include/mackie/codec.h mackie_handshake_decode; mackie.h MACKIE_SERIAL_LEN
 	 * mutant: src/mackie_sysex.c:149 `blen < MACKIE_SERIAL_LEN ? blen : MACKIE_SERIAL_LEN` -> `MACKIE_SERIAL_LEN`
 	 * input: query
 	 * mutant: src/mackie_sysex.c:150 `memcpy(h.serial, body, h.serial_len)` -> `memcpy(h.serial, body + 1, h.serial_len)`
@@ -91,7 +91,7 @@ FUZZ_CHECK check_handshake(const uint8_t *msg, size_t len, uint8_t model)
 		abort();
 	/* The challenge is the next 4 bytes, as many as there are, and none when the body is no
 	 * longer than the serial.
-	 * contract: include/mackie/mackie_codec.h mackie_handshake_decode; mackie.h MACKIE_CHALLENGE_LEN
+	 * contract: include/mackie/codec.h mackie_handshake_decode; mackie.h MACKIE_CHALLENGE_LEN
 	 * mutant: src/mackie_sysex.c:151 `blen > MACKIE_SERIAL_LEN` -> `blen > 0`
 	 * input: serial-only
 	 * mutant: src/mackie_sysex.c:153 `c < MACKIE_CHALLENGE_LEN ? c : MACKIE_CHALLENGE_LEN` -> `MACKIE_CHALLENGE_LEN`
@@ -107,7 +107,7 @@ FUZZ_CHECK check_handshake_args(const uint8_t *msg, size_t len, uint8_t model)
 	struct mackie_handshake h;
 
 	/* A NULL result, or a NULL message with a length, is an argument error.
-	 * contract: include/mackie/mackie_codec.h, "MACKIE_E_ARG for a NULL pointer"; mackie.h
+	 * contract: include/mackie/codec.h, "MACKIE_E_ARG for a NULL pointer"; mackie.h
 	 * mutant: src/mackie_sysex.c:139 `MACKIE_E_ARG` -> `MACKIE_E_RANGE`
 	 * input: args-null */
 	if (mackie_handshake_decode(msg, len, model, NULL) != SPEC_E_ARG ||
@@ -126,7 +126,7 @@ FUZZ_CHECK check_version(const uint8_t *msg, size_t len, uint8_t model, size_t c
 
 	/* Only a handshake message with the sub 0x14 is a version reply; any other is of another
 	 * kind and the buffer is not written.
-	 * contract: include/mackie/mackie_codec.h mackie_version_reply_decode; mackie.h MACKIE_HS_VERSION_REPLY
+	 * contract: include/mackie/codec.h mackie_version_reply_decode; mackie.h MACKIE_HS_VERSION_REPLY
 	 * mutant: src/mackie_sysex.c:221 `h.sub != MACKIE_HS_VERSION_REPLY` -> `0`
 	 * input: version-query-reply */
 	if (!reply && (rc != SPEC_E_NOT_MINE || !fuzz_all((const uint8_t *)text, cap, 0xa5)))
@@ -134,7 +134,7 @@ FUZZ_CHECK check_version(const uint8_t *msg, size_t len, uint8_t model, size_t c
 	if (!reply)
 		goto out;
 	/* A buffer that cannot hold the text and its NUL is too small, and is not written.
-	 * contract: include/mackie/mackie_codec.h mackie_version_reply_decode ("MACKIE_E_SPACE when cap cannot hold it and the NUL")
+	 * contract: include/mackie/codec.h mackie_version_reply_decode ("MACKIE_E_SPACE when cap cannot hold it and the NUL")
 	 * mutant: src/mackie_sysex.c:224 `n + 1 > cap` -> `n > cap`
 	 * input: version-exact-cap */
 	if (n + 1 > cap && (rc != SPEC_E_SPACE || !fuzz_all((const uint8_t *)text, cap, 0xa5)))
@@ -142,7 +142,7 @@ FUZZ_CHECK check_version(const uint8_t *msg, size_t len, uint8_t model, size_t c
 	if (n + 1 > cap)
 		goto out;
 	/* The text is the body as sent, NUL-terminated, and the result is its length.
-	 * contract: include/mackie/mackie_codec.h mackie_version_reply_decode; mackie.h MACKIE_HS_VERSION_REPLY
+	 * contract: include/mackie/codec.h mackie_version_reply_decode; mackie.h MACKIE_HS_VERSION_REPLY
 	 * mutant: src/mackie_sysex.c:226 `memcpy(text, msg + 6, n)` -> `memcpy(text, msg + 7, n)`
 	 * input: version-reply
 	 * mutant: src/mackie_sysex.c:227 `text[n] = '\0'` -> `text[n] = ' '`
@@ -183,7 +183,7 @@ FUZZ_CHECK check_response(const uint8_t *ch, size_t n)
 	spec_response(ch, n, want);
 	/* The response is the transform of the challenge, every byte 7-bit; a challenge shorter
 	 * than 4 reads as if padded with zeros, and bytes past the fourth are not read.
-	 * contract: include/mackie/mackie_codec.h mackie_handshake_response
+	 * contract: include/mackie/codec.h mackie_handshake_response
 	 * mutant: src/mackie_sysex.c:167 `i < n && challenge` -> `i < 3 && challenge`
 	 * input: response-live
 	 * mutant: src/mackie_sysex.c:171 `0x7fu & ` -> ``

@@ -22,7 +22,7 @@ DESTDIR ?=
 # The version is the VERSION file; the soname's major is MACKIE_ABI in mackie.h. The header's
 # version string and the packaging copies are held to them by tests/conformance-packaging.sh.
 VERSION := $(shell cat VERSION)
-ABI     := $(shell sed -n 's/^\#define MACKIE_ABI  *\([0-9]*\)$$/\1/p' include/mackie/mackie.h)
+ABI     := $(shell sed -n 's/^\#define MACKIE_ABI  *\([0-9]*\)$$/\1/p' include/mackie/protocol.h)
 
 OBJS := src/mackie_map.o src/mackie_text.o src/mackie_codec.o src/mackie_display.o \
 	src/mackie_sysex.o
@@ -82,7 +82,7 @@ PCSED = sed -e 's|@PREFIX@|$(PREFIX)|' -e 's|@LIBDIR@|$(LIBDIR)|' -e 's|@INCDIR@
 install-common:
 	install -d $(DESTDIR)$(INCDIR)/mackie $(DESTDIR)$(PCDIR)
 	install -m 644 include/mackie/*.h $(DESTDIR)$(INCDIR)/mackie/
-	$(PCSED) packaging/libmackie.pc.in > $(DESTDIR)$(PCDIR)/libmackie.pc
+	$(PCSED) packaging/mackie.pc.in > $(DESTDIR)$(PCDIR)/mackie.pc
 
 install: libmackie.a install-common
 	install -d $(DESTDIR)$(LIBDIR)

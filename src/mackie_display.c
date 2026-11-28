@@ -4,7 +4,7 @@
  * The seven-segment displays: the 2-character assignment display and the timecode display,
  * one CC per digit.
  */
-#include <mackie/mackie_codec.h>
+#include <mackie/codec.h>
 #include "mackie_text.h"
 
 /* Characters outside ASCII whose upper case begins with a letter the display draws. The

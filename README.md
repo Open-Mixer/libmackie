@@ -30,11 +30,11 @@ sudo apt install libmackie-dev
 ## Start
 
 ```c
-#include <mackie/mackie.h>
+#include <mackie/protocol.h>
 ```
 
 ```
-cc app.c $(pkg-config --cflags --libs libmackie)
+cc app.c $(pkg-config --cflags --libs mackie)
 ```
 
 ## Documentation

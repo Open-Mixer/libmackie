@@ -17,7 +17,7 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 check() {
 	t=$1 bad=0
 	ver=$(cat "$t/VERSION" 2>/dev/null)
-	hdr=$t/include/mackie/mackie.h spec=$t/packaging/libmackie.spec
+	hdr=$t/include/mackie/protocol.h spec=$t/packaging/libmackie.spec
 	hver=$(sed -n 's/^#define MACKIE_VERSION_STRING "\(.*\)"/\1/p' "$hdr")
 	abi=$(sed -n 's/^#define MACKIE_ABI  *\([0-9][0-9]*\)$/\1/p' "$hdr")
 	if [ -z "$ver" ] || [ -z "$abi" ]; then
@@ -46,7 +46,7 @@ check() {
 plant() { # dir [sed-expression file]
 	mkdir -p "$1/include/mackie" "$1/packaging" "$1/debian"
 	cp "$ROOT/VERSION" "$1/"
-	cp "$ROOT/include/mackie/mackie.h" "$1/include/mackie/"
+	cp "$ROOT/include/mackie/protocol.h" "$1/include/mackie/"
 	cp "$ROOT/packaging/libmackie.spec" "$1/packaging/"
 	cp "$ROOT/debian/changelog" "$ROOT/debian/control" "$ROOT"/debian/*.install "$1/debian/"
 	[ $# -lt 3 ] || sed -i "$2" "$1/$3"
@@ -60,4 +60,4 @@ if check "$tmp/bad" >/dev/null; then
 	exit 2
 fi
 check "$ROOT" || exit 1
-echo "conformance-packaging: VERSION $(cat "$ROOT/VERSION"), soname $(sed -n 's/^#define MACKIE_ABI  *//p' "$ROOT/include/mackie/mackie.h") agree everywhere"
+echo "conformance-packaging: VERSION $(cat "$ROOT/VERSION"), soname $(sed -n 's/^#define MACKIE_ABI  *//p' "$ROOT/include/mackie/protocol.h") agree everywhere"

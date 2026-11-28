@@ -5,7 +5,7 @@
  * host-connection handshake (byte layouts confirmed live, see MACKIE_HS_* in mackie.h).
  */
 #include <string.h>
-#include <mackie/mackie_codec.h>
+#include <mackie/codec.h>
 #include "mackie_text.h"
 
 #define LCD_CELLS (MACKIE_LCD_ROW_CHARS * MACKIE_LCD_ROWS)

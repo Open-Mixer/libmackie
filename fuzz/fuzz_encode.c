@@ -33,7 +33,7 @@
  *   - reply: a connection reply is F0 00 00 66 <model> 02, at most 7 bytes of the serial, at
  *     most 4 of the response, F7; a NULL result or a length with no bytes is MACKIE_E_ARG.
  */
-#include <mackie/mackie_codec.h>
+#include <mackie/codec.h>
 
 #include "fuzz.h"
 
@@ -52,7 +52,7 @@ FUZZ_CHECK check_fader(unsigned channel, struct fuzz_num p, unsigned value14)
 
 	/* A position is clamped into [0, 1] and rounded to the nearest of 16384 steps, a half
 	 * up, NaN as 0, and goes out as a Pitch Bend: E<channel & 15>, the low 7 bits, the high.
-	 * contract: include/mackie/mackie_codec.h mackie_fader_encode
+	 * contract: include/mackie/codec.h mackie_fader_encode
 	 * mutant: src/mackie_codec.c:32 `position < 0 ? 0 : position > 1 ? 1 : position` -> `position < 0 ? 0 : position`
 	 * input: fader-over
 	 * mutant: src/mackie_round.h:18 `x - r >= 0.5` -> `x - r > 0.5`
@@ -70,7 +70,7 @@ FUZZ_CHECK check_fader(unsigned channel, struct fuzz_num p, unsigned value14)
 	was = out;
 	rc = mackie_fader_encode14(channel, value14, &out);
 	/* A 14-bit value past 16383 is out of range and the result is left as it was.
-	 * contract: include/mackie/mackie.h MACKIE_PITCHBEND_MAX; mackie_codec.h mackie_fader_encode14
+	 * contract: include/mackie/protocol.h MACKIE_PITCHBEND_MAX; mackie_codec.h mackie_fader_encode14
 	 * mutant: src/mackie_codec.c:23 `value > MACKIE_PITCHBEND_MAX` -> `value > MACKIE_PITCHBEND_MAX + 1`
 	 * input: fader14-past */
 	if ((value14 > SPEC_BEND_MAX && (rc != SPEC_E_RANGE || memcmp(&out, &was, sizeof out))) ||
@@ -78,7 +78,7 @@ FUZZ_CHECK check_fader(unsigned channel, struct fuzz_num p, unsigned value14)
 					  out.bytes[2] != (value14 >> 7))))
 		abort();
 	/* A NULL result is an argument error.
-	 * contract: include/mackie/mackie_codec.h, "MACKIE_E_ARG for a NULL pointer"; mackie.h
+	 * contract: include/mackie/codec.h, "MACKIE_E_ARG for a NULL pointer"; mackie.h
 	 * mutant: src/mackie_codec.c:22 `MACKIE_E_ARG` -> `MACKIE_E_RANGE`
 	 * input: fader14-null */
 	if (mackie_fader_encode14(channel, value14, NULL) != SPEC_E_ARG ||
@@ -96,7 +96,7 @@ FUZZ_CHECK check_led(unsigned note, unsigned state)
 
 	/* A button LED is a Note On with the velocity 7F lit, 01 flashing and 00 off, the note's
 	 * low 7 bits; a state the enum does not hold is off.
-	 * contract: include/mackie/mackie.h MACKIE_LED_ON MACKIE_LED_FLASH MACKIE_LED_OFF
+	 * contract: include/mackie/protocol.h MACKIE_LED_ON MACKIE_LED_FLASH MACKIE_LED_OFF
 	 * mutant: src/mackie_codec.c:119 `state == MACKIE_LED_STATE_ON ? MACKIE_LED_ON` -> `state == MACKIE_LED_STATE_ON ? MACKIE_LED_FLASH`
 	 * input: led-on
 	 * mutant: src/mackie_codec.c:120 `state == MACKIE_LED_STATE_FLASH ? MACKIE_LED_FLASH` -> `state == MACKIE_LED_STATE_FLASH ? MACKIE_LED_ON`
@@ -109,7 +109,7 @@ FUZZ_CHECK check_led(unsigned note, unsigned state)
 	    out.bytes[2] != v)
 		abort();
 	/* A NULL result is an argument error.
-	 * contract: include/mackie/mackie_codec.h, "MACKIE_E_ARG for a NULL pointer"; mackie.h
+	 * contract: include/mackie/codec.h, "MACKIE_E_ARG for a NULL pointer"; mackie.h
 	 * mutant: src/mackie_codec.c:118 `MACKIE_E_ARG` -> `MACKIE_E_RANGE`
 	 * input: led-on */
 	if (mackie_button_led_encode(note, (enum mackie_led)state, NULL) != SPEC_E_ARG)
@@ -124,7 +124,7 @@ FUZZ_CHECK check_notes(const struct fuzz_map *fm, unsigned button, unsigned stri
 	int bad_pos = button >= MACKIE_STRIP_BUTTONS || strip >= SPEC_STRIPS;
 	/* A strip note is the map's, and a button or strip past the last is out of range with
 	 * the result untouched.
-	 * contract: include/mackie/mackie_codec.h mackie_strip_note
+	 * contract: include/mackie/codec.h mackie_strip_note
 	 * mutant: src/mackie_codec.c:130 `strip >= MACKIE_STRIPS` -> `strip > MACKIE_STRIPS`
 	 * input: note-strip-8
 	 * mutant: src/mackie_codec.c:130 `(unsigned)button >= MACKIE_STRIP_BUTTONS` -> `(unsigned)button > MACKIE_STRIP_BUTTONS`
@@ -137,13 +137,13 @@ FUZZ_CHECK check_notes(const struct fuzz_map *fm, unsigned button, unsigned stri
 	note = 0xa5;
 	rc = mackie_touch_note(&fm->m, strip, &note);
 	/* The touch note of a strip is the map's; a strip past the last is the master's.
-	 * contract: include/mackie/mackie_codec.h mackie_touch_note
+	 * contract: include/mackie/codec.h mackie_touch_note
 	 * mutant: src/mackie_codec.c:140 `strip < MACKIE_STRIPS ? strip : MACKIE_STRIPS` -> `strip < MACKIE_STRIPS ? strip : 0`
 	 * input: note-strip-8 */
 	if (rc != SPEC_OK || note != fm->m.touch_note[strip < SPEC_STRIPS ? strip : SPEC_STRIPS])
 		abort();
 	/* A NULL map or result is an argument error.
-	 * contract: include/mackie/mackie_codec.h, "MACKIE_E_ARG for a NULL pointer"; mackie.h
+	 * contract: include/mackie/codec.h, "MACKIE_E_ARG for a NULL pointer"; mackie.h
 	 * mutant: src/mackie_codec.c:129 `MACKIE_E_ARG` -> `MACKIE_E_RANGE`
 	 * input: note-strip-3 */
 	if (mackie_strip_note(NULL, (enum mackie_strip_button)button, strip, &note) != SPEC_E_ARG ||
@@ -163,7 +163,7 @@ FUZZ_CHECK check_ring(const struct fuzz_map *fm, unsigned enc, struct fuzz_num p
 	int rc = mackie_ring_encode(&fm->m, enc, p.d, (enum mackie_ring_mode)mode, center, &out);
 
 	/* A mode past the four is an argument error and the result is left as it was.
-	 * contract: include/mackie/mackie_codec.h mackie_ring_encode
+	 * contract: include/mackie/codec.h mackie_ring_encode
 	 * mutant: src/mackie_codec.c:184 `(unsigned)mode > MACKIE_RING_SPREAD` -> `(unsigned)mode > MACKIE_RING_SPREAD + 1`
 	 * input: ring-mode-4 */
 	if (mode > 3 && (rc != SPEC_E_ARG || memcmp(&out, &was, sizeof out)))
@@ -171,7 +171,7 @@ FUZZ_CHECK check_ring(const struct fuzz_map *fm, unsigned enc, struct fuzz_num p
 	if (mode > 3)
 		return;
 	/* An encoder past the last is out of range and the result is left as it was.
-	 * contract: include/mackie/mackie_codec.h mackie_ring_encode
+	 * contract: include/mackie/codec.h mackie_ring_encode
 	 * mutant: src/mackie_codec.c:186 `encoder >= MACKIE_STRIPS` -> `encoder > MACKIE_STRIPS`
 	 * input: ring-encoder-8 */
 	if (enc >= SPEC_STRIPS && (rc != SPEC_E_RANGE || memcmp(&out, &was, sizeof out)))
@@ -180,7 +180,7 @@ FUZZ_CHECK check_ring(const struct fuzz_map *fm, unsigned enc, struct fuzz_num p
 		return;
 	/* The ring is a Control Change on the encoder's ring CC, its data the centre LED in bit 6,
 	 * the mode in bits 5 and 4 and the position, clamped to 0..11 and rounded, in the low 4.
-	 * contract: include/mackie/mackie_codec.h mackie_ring_encode ("bit 6 = centre LED, bits 5-4 = ring mode, bits 3-0 = position")
+	 * contract: include/mackie/codec.h mackie_ring_encode ("bit 6 = centre LED, bits 5-4 = ring mode, bits 3-0 = position")
 	 * mutant: src/mackie_codec.c:190 `center ? 0x40u : 0` -> `center ? 0x20u : 0`
 	 * input: ring-centre
 	 * mutant: src/mackie_codec.c:190 `(unsigned)mode << 4` -> `(unsigned)mode << 3`
@@ -204,7 +204,7 @@ FUZZ_CHECK check_meter(unsigned strip, struct fuzz_num p, unsigned overload)
 	int rc = mackie_meter_encode(strip, p.d, (enum mackie_overload)overload, &out);
 
 	/* An overload past the three is an argument error and the result is left as it was.
-	 * contract: include/mackie/mackie_codec.h mackie_meter_encode
+	 * contract: include/mackie/codec.h mackie_meter_encode
 	 * mutant: src/mackie_codec.c:202 `(unsigned)overload > MACKIE_OVERLOAD_CLEAR` -> `(unsigned)overload > MACKIE_OVERLOAD_CLEAR + 1`
 	 * input: meter-overload-3 */
 	if (overload > 2 && (rc != SPEC_E_ARG || memcmp(&out, &was, sizeof out)))
@@ -213,7 +213,7 @@ FUZZ_CHECK check_meter(unsigned strip, struct fuzz_num p, unsigned overload)
 		return;
 	/* A meter is a Channel Pressure: the strip's low 3 bits over the level, clamped to 0..12
 	 * and rounded, or over E to light the clip LED and F to clear it.
-	 * contract: include/mackie/mackie_codec.h mackie_meter_encode; mackie.h MACKIE_METER_SEGMENTS
+	 * contract: include/mackie/codec.h mackie_meter_encode; mackie.h MACKIE_METER_SEGMENTS
 	 * mutant: src/mackie_codec.c:213 `strip & 0x07` -> `strip & 0x0f`
 	 * input: meter-strip-9
 	 * mutant: src/mackie_codec.c:205 `nibble = 0x0e` -> `nibble = 0x0d`
@@ -245,7 +245,7 @@ FUZZ_CHECK check_colours(const unsigned *c, size_t n, const char *name, uint8_t 
 		want[6 + i] = (uint8_t)c[i];
 	/* Exactly eight colours, each an index below 8, make the message, F0 00 00 66 <model> 72
 	 * and one byte each and F7; anything else is out of range and the result is left as it was.
-	 * contract: include/mackie/mackie_codec.h mackie_scribble_colours_encode; mackie.h MACKIE_SYSEX_SCRIBBLE_COLOUR
+	 * contract: include/mackie/codec.h mackie_scribble_colours_encode; mackie.h MACKIE_SYSEX_SCRIBBLE_COLOUR
 	 * mutant: src/mackie_sysex.c:111 `n != MACKIE_STRIPS` -> `n < MACKIE_STRIPS`
 	 * input: colours-nine
 	 * mutant: src/mackie_sysex.c:114 `colours[i] >= MACKIE_SCRIBBLE_COLOURS` -> `colours[i] > MACKIE_SCRIBBLE_COLOURS`
@@ -260,7 +260,7 @@ FUZZ_CHECK check_colours(const unsigned *c, size_t n, const char *name, uint8_t 
 			idx = i;
 	/* A colour's index is its place in the wire order off, red, green, yellow, blue, magenta,
 	 * cyan, white; a name the table does not carry is out of range.
-	 * contract: include/mackie/mackie_codec.h mackie_scribble_colours (wire order)
+	 * contract: include/mackie/codec.h mackie_scribble_colours (wire order)
 	 * mutant: src/mackie_sysex.c:101 `strcmp(mackie_scribble_colours[i].name, name) == 0` -> `strncmp(mackie_scribble_colours[i].name, name, 3) == 0`
 	 * input: colour-prefix */
 	if (mackie_scribble_colour_index(name) != idx || mackie_scribble_colour_index(NULL) != SPEC_E_ARG)
@@ -273,7 +273,7 @@ FUZZ_CHECK check_colours(const unsigned *c, size_t n, const char *name, uint8_t 
 		       rgb[0] != (i & 1 ? 255 : 0) || rgb[1] != (i & 2 ? 255 : 0) || rgb[2] != (i & 4 ? 255 : 0);
 	}
 	/* The table's colours are the ones the surface draws, as RGB.
-	 * contract: include/mackie/mackie_codec.h struct mackie_colour ("the RGB it stands for")
+	 * contract: include/mackie/codec.h struct mackie_colour ("the RGB it stands for")
 	 * mutant: src/mackie_sysex.c:89 `{ "yellow",  { 255, 255, 0 } }` -> `{ "yellow",  { 255, 254, 0 } }`
 	 * input: colour-yellow
 	 * mutant: src/mackie_sysex.c:91 `{ "magenta", { 255, 0, 255 } }` -> `{ "magenta", { 255, 0, 254 } }`
@@ -281,7 +281,7 @@ FUZZ_CHECK check_colours(const unsigned *c, size_t n, const char *name, uint8_t 
 	if (bad)
 		abort();
 	/* A NULL result, or a NULL list with a length, is an argument error.
-	 * contract: include/mackie/mackie_codec.h, "MACKIE_E_ARG for a NULL pointer"; mackie.h
+	 * contract: include/mackie/codec.h, "MACKIE_E_ARG for a NULL pointer"; mackie.h
 	 * mutant: src/mackie_sysex.c:110 `MACKIE_E_ARG` -> `MACKIE_E_RANGE`
 	 * input: colours-ok */
 	if (mackie_scribble_colours_encode(c, n, model, NULL) != SPEC_E_ARG ||
@@ -301,7 +301,7 @@ FUZZ_CHECK check_fixed(uint8_t model)
 	memset(&v, 0xa5, sizeof v);
 	/* The device query is F0 00 00 66 <model> 00 F7, the version request ... 13 00 F7 and the
 	 * reset ... 08 00 F7, as captured live from an X-Touch.
-	 * contract: include/mackie/mackie.h MACKIE_HS_DEVICE_QUERY MACKIE_SYSEX_RESET; mackie_codec.h mackie_device_query_encode mackie_version_request_encode
+	 * contract: include/mackie/protocol.h MACKIE_HS_DEVICE_QUERY MACKIE_SYSEX_RESET; mackie_codec.h mackie_device_query_encode mackie_version_request_encode
 	 * mutant: src/mackie_sysex.c:181 `head(out, model, MACKIE_HS_DEVICE_QUERY)` -> `head(out, model, MACKIE_HS_HOST_CONNECTION_QUERY)`
 	 * input: fixed
 	 * mutant: src/mackie_sysex.c:205 `head(out, model, MACKIE_HS_VERSION_REQUEST)` -> `head(out, model, MACKIE_HS_VERSION_REPLY)`
@@ -313,7 +313,7 @@ FUZZ_CHECK check_fixed(uint8_t model)
 	    mackie_version_request_encode(model, &v) != SPEC_OK || v.len != sizeof want_v || memcmp(v.bytes, want_v, v.len))
 		abort();
 	/* A NULL result is an argument error.
-	 * contract: include/mackie/mackie_codec.h, "MACKIE_E_ARG for a NULL pointer"; mackie.h
+	 * contract: include/mackie/codec.h, "MACKIE_E_ARG for a NULL pointer"; mackie.h
 	 * mutant: src/mackie_sysex.c:180 `MACKIE_E_ARG` -> `MACKIE_E_RANGE`
 	 * input: fixed */
 	if (mackie_device_query_encode(model, NULL) != SPEC_E_ARG || mackie_reset_encode(model, NULL) != SPEC_E_ARG ||
@@ -337,7 +337,7 @@ FUZZ_CHECK check_reply(const uint8_t *serial, size_t sn, const uint8_t *resp, si
 
 	/* The reply is F0 00 00 66 <model> 02, at most 7 bytes of the serial, at most 4 of the
 	 * response, F7; what is longer is cut.
-	 * contract: include/mackie/mackie_codec.h mackie_host_connection_reply_encode; mackie.h MACKIE_SERIAL_LEN MACKIE_CHALLENGE_LEN
+	 * contract: include/mackie/codec.h mackie_host_connection_reply_encode; mackie.h MACKIE_SERIAL_LEN MACKIE_CHALLENGE_LEN
 	 * mutant: src/mackie_sysex.c:193 `i < serial_len && i < MACKIE_SERIAL_LEN` -> `i < serial_len`
 	 * input: reply-long-serial
 	 * mutant: src/mackie_sysex.c:195 `i < response_len && i < MACKIE_CHALLENGE_LEN` -> `i < response_len`
@@ -347,7 +347,7 @@ FUZZ_CHECK check_reply(const uint8_t *serial, size_t sn, const uint8_t *resp, si
 	if (rc != SPEC_OK || out.len != k || memcmp(out.bytes, want, k))
 		abort();
 	/* A NULL result, or a length with no bytes, is an argument error.
-	 * contract: include/mackie/mackie_codec.h, "MACKIE_E_ARG for a NULL pointer"; mackie.h
+	 * contract: include/mackie/codec.h, "MACKIE_E_ARG for a NULL pointer"; mackie.h
 	 * mutant: src/mackie_sysex.c:191 `MACKIE_E_ARG` -> `MACKIE_E_RANGE`
 	 * input: reply-null */
 	if (mackie_host_connection_reply_encode(serial, sn, resp, rn, model, NULL) != SPEC_E_ARG ||
