@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # a fresh run on a pull request's head: the wave's line check dispatches this workflow on the lane branch
+  # (gh workflow run ci.yml --ref <branch>)
+  workflow_dispatch:
 concurrency:
   # A new push to a pull request cancels the run it supersedes. Every other run (main, a tag) has a group of its own
   # and is never cancelled; the run id keeps two pushes to main from replacing each other while one is queued.
