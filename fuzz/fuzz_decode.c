@@ -29,7 +29,7 @@
  *   - jog: the same for the map's jog CC, none at all when the map has none.
  *   - args: a NULL map, out or message with a length is MACKIE_E_ARG.
  */
-#include <mackie/mackie_codec.h>
+#include <mackie/codec.h>
 
 #include "fuzz.h"
 
@@ -82,7 +82,7 @@ FUZZ_CHECK check_button(const struct fuzz_map *fm, const uint8_t *msg, size_t le
 
 	/* A message that is not a Note On or Off of two bytes, or whose note the map does not
 	 * name, is not a button, and the result is left as it was.
-	 * contract: include/mackie/mackie_codec.h mackie_button_decode; mackie.h MACKIE_E_NOT_MINE
+	 * contract: include/mackie/codec.h mackie_button_decode; mackie.h MACKIE_E_NOT_MINE
 	 * mutant: src/mackie_codec.c:107 `!lookup(m, msg[1], &b)` -> `0`
 	 * input: note-unmapped */
 	if (!mine && (rc != SPEC_E_NOT_MINE || memcmp(&b, &was, sizeof b)))
@@ -90,7 +90,7 @@ FUZZ_CHECK check_button(const struct fuzz_map *fm, const uint8_t *msg, size_t le
 	if (!mine)
 		return;
 	/* A note the map names is a button.
-	 * contract: include/mackie/mackie_codec.h mackie_button_decode
+	 * contract: include/mackie/codec.h mackie_button_decode
 	 * mutant: src/mackie_codec.c:102 `len < 2` -> `len < 3`
 	 * input: note-no-velocity
 	 * mutant: src/mackie_codec.c:86 `m->keys[k].note == note` -> `m->keys[k].note == (note | 1)`
@@ -100,7 +100,7 @@ FUZZ_CHECK check_button(const struct fuzz_map *fm, const uint8_t *msg, size_t le
 	if (rc != SPEC_OK)
 		abort();
 	/* The note names the kind and the strip the map gives it, and a key its own id.
-	 * contract: include/mackie/mackie.h struct mackie_map; mackie_codec.h struct mackie_button
+	 * contract: include/mackie/protocol.h struct mackie_map; mackie_codec.h struct mackie_button
 	 * mutant: src/mackie_codec.c:69 `b->strip = MACKIE_STRIPS;` -> `b->strip = -1;`
 	 * input: touch-master
 	 * mutant: src/mackie_codec.c:80 `(enum mackie_button_kind)(MACKIE_BTN_REC + k)` -> `(enum mackie_button_kind)(MACKIE_BTN_REC + k + 1)`
@@ -121,7 +121,7 @@ FUZZ_CHECK check_button_pressed(const struct fuzz_map *fm, const uint8_t *msg, s
 		return;
 	/* Pressed is a Note On with a velocity above 0; a Note Off, a Note On at 0 and a Note On
 	 * with no velocity byte are released.
-	 * contract: include/mackie/mackie_codec.h mackie_button_decode
+	 * contract: include/mackie/codec.h mackie_button_decode
 	 * mutant: src/mackie_codec.c:110 `msg[2] > 0` -> `msg[2] >= 0`
 	 * input: note-on-zero
 	 * mutant: src/mackie_codec.c:110 `msg[2] > 0` -> `msg[2] > 1`
@@ -144,7 +144,7 @@ FUZZ_CHECK check_fader(const struct fuzz_map *fm, const uint8_t *msg, size_t len
 
 	/* Only a Pitch Bend on a channel the map declares a fader is one; any other message is
 	 * of another kind and the result is left as it was.
-	 * contract: include/mackie/mackie_codec.h mackie_fader_decode; mackie.h struct mackie_map fader_channels
+	 * contract: include/mackie/codec.h mackie_fader_decode; mackie.h struct mackie_map fader_channels
 	 * mutant: src/mackie_codec.c:43 `(msg[0] & 0xf0) != MACKIE_PITCH_BEND` -> `0`
 	 * input: note-off */
 	if (!mine && (rc != SPEC_E_NOT_MINE || memcmp(&f, &was, sizeof f)))
@@ -165,7 +165,7 @@ FUZZ_CHECK check_fader(const struct fuzz_map *fm, const uint8_t *msg, size_t len
 	int data7 = lsb < 0x80 && msb < 0x80;
 	/* In 7-bit data bytes, the value is the most significant byte shifted by 7 over the least
 	 * significant, a missing byte reading as 0, and the position is the value over 16383.
-	 * contract: include/mackie/mackie_codec.h mackie_fader_decode; mackie.h MACKIE_PITCHBEND_MAX
+	 * contract: include/mackie/codec.h mackie_fader_decode; mackie.h MACKIE_PITCHBEND_MAX
 	 * mutant: src/mackie_codec.c:49 `(msb << 7) | lsb` -> `(msb << 6) | lsb`
 	 * input: bend-ch0
 	 * mutant: src/mackie_codec.c:47 `len > 2 ? msg[2] : 0` -> `len > 2 ? msg[2] : 1`
@@ -191,7 +191,7 @@ FUZZ_CHECK check_vpot(const struct fuzz_map *fm, const uint8_t *msg, size_t len)
 
 	/* A Control Change of three bytes on a CC the map gives an encoder is a V-Pot turn;
 	 * nothing else is, and the result is left as it was.
-	 * contract: include/mackie/mackie_codec.h mackie_vpot_decode
+	 * contract: include/mackie/codec.h mackie_vpot_decode
 	 * mutant: src/mackie_codec.c:158 `len < 3` -> `len < 2`
 	 * input: vpot-short */
 	if (enc < 0 && (rc != SPEC_E_NOT_MINE || memcmp(&v, &was, sizeof v)))
@@ -200,7 +200,7 @@ FUZZ_CHECK check_vpot(const struct fuzz_map *fm, const uint8_t *msg, size_t len)
 		return;
 	/* The encoder is the one the CC names; the delta is the sign and magnitude of the data
 	 * byte: bit 6 set is counter-clockwise, the low 6 bits are the ticks.
-	 * contract: include/mackie/mackie_codec.h mackie_vpot_decode ("MCU relative sign+magnitude")
+	 * contract: include/mackie/codec.h mackie_vpot_decode ("MCU relative sign+magnitude")
 	 * mutant: src/mackie_codec.c:150 `value & 0x40 ? -ticks : ticks` -> `value & 0x20 ? -ticks : ticks`
 	 * input: vpot-ccw
 	 * mutant: src/mackie_codec.c:149 `value & 0x3f` -> `value & 0x1f`
@@ -222,7 +222,7 @@ FUZZ_CHECK check_jog(const struct fuzz_map *fm, const uint8_t *msg, size_t len)
 
 	/* Only a Control Change of three bytes on the map's jog CC is a jog turn, and a map with
 	 * no jog has none; the result is left as it was otherwise.
-	 * contract: include/mackie/mackie_codec.h mackie_jog_decode
+	 * contract: include/mackie/codec.h mackie_jog_decode
 	 * mutant: src/mackie_codec.c:175 `m->jog_cc < 0 || msg[1] != m->jog_cc` -> `msg[1] != (uint8_t)m->jog_cc`
 	 * input: jog-none
 	 * mutant: src/mackie_codec.c:173 `len < 3` -> `len < 2`
@@ -232,7 +232,7 @@ FUZZ_CHECK check_jog(const struct fuzz_map *fm, const uint8_t *msg, size_t len)
 	if (!mine)
 		return;
 	/* The delta reads as a V-Pot's does.
-	 * contract: include/mackie/mackie_codec.h mackie_jog_decode
+	 * contract: include/mackie/codec.h mackie_jog_decode
 	 * mutant: src/mackie_codec.c:177 `relative(msg[2])` -> `msg[2] & 0x3f`
 	 * input: jog-ccw */
 	if (rc != SPEC_OK || delta != ((msg[2] & 0x40) ? -(msg[2] & 0x3f) : (msg[2] & 0x3f)))
@@ -248,7 +248,7 @@ FUZZ_CHECK check_args(const struct fuzz_map *fm, const uint8_t *msg, size_t len)
 
 	/* A NULL map, a NULL result, or a NULL message with a length is an argument error, from
 	 * every decoder.
-	 * contract: include/mackie/mackie_codec.h, "MACKIE_E_ARG for a NULL pointer"; mackie.h
+	 * contract: include/mackie/codec.h, "MACKIE_E_ARG for a NULL pointer"; mackie.h
 	 * mutant: src/mackie_codec.c:42 `MACKIE_E_ARG` -> `MACKIE_E_RANGE`
 	 * input: args */
 	if (mackie_button_decode(NULL, msg, len, &b) != SPEC_E_ARG ||

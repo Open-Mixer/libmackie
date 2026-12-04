@@ -24,8 +24,8 @@
  * challenge-to-response formula itself, which the X-Touch does not enforce) keep the
  * widely documented choice and say so where they are defined.
  */
-#ifndef MACKIE_H
-#define MACKIE_H
+#ifndef MACKIE_PROTOCOL_H
+#define MACKIE_PROTOCOL_H
 
 #include <stddef.h>
 #include <stdint.h>
@@ -224,4 +224,4 @@ int mackie_map_check(const struct mackie_map *m);
 }
 #endif
 
-#endif /* MACKIE_H */
+#endif /* MACKIE_PROTOCOL_H */

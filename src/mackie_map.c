@@ -3,7 +3,7 @@
  *
  * Return codes and the control map's check.
  */
-#include <mackie/mackie.h>
+#include <mackie/protocol.h>
 
 const char *mackie_strerror(int code)
 {

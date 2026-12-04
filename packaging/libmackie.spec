@@ -4,7 +4,7 @@
 Name:           libmackie
 Version:        0.1.2
 # The soname's major. rpm derives this package's provides and every consumer's requires from
-# it. It copies MACKIE_ABI of include/mackie/mackie.h, and tests/conformance-packaging.sh (in
+# it. It copies MACKIE_ABI of include/mackie/protocol.h, and tests/conformance-packaging.sh (in
 # make test) refuses a copy that disagrees.
 %global abi 0
 Release:        1%{?dist}
@@ -35,7 +35,7 @@ Summary:        Development files for libmackie
 Requires:       %{name}%{?_isa} = %{version}-%{release}
 
 %description devel
-Headers and the pkg-config file (libmackie) for building programs that drive a Mackie
+Headers and the pkg-config file (mackie) for building programs that drive a Mackie
 Control surface.
 Its documentation is on openmixer.org.
 
@@ -64,7 +64,7 @@ make CFLAGS="%{optflags}" test
 %dir %{_includedir}/mackie
 %{_includedir}/mackie/*.h
 %{_libdir}/libmackie.so
-%{_libdir}/pkgconfig/libmackie.pc
+%{_libdir}/pkgconfig/mackie.pc
 
 %changelog
 * Thu Nov 05 2026 Pau Aliagas <linuxnow@gmail.com> - 0.1.2-1

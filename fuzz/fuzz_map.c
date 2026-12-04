@@ -13,7 +13,7 @@
  * mask of which keys have an id), so one edit breaks one rule. The key table is NULL when the
  * image says so. The last bytes of the input are an error code for mackie_strerror.
  *
- * The harness reads the map itself, from the rules in include/mackie/mackie.h (fuzz/spec.h
+ * The harness reads the map itself, from the rules in include/mackie/protocol.h (fuzz/spec.h
  * holds the limits), and every check holds the library to that reading. No expected value
  * comes from the library.
  *
@@ -28,7 +28,7 @@
  */
 #include <string.h>
 
-#include <mackie/mackie_codec.h>
+#include <mackie/codec.h>
 
 #include "fuzz.h"
 
@@ -140,14 +140,14 @@ FUZZ_CHECK check_verdict(const struct fuzz_map *fm)
 	int rc = mackie_map_check(&fm->m);
 
 	/* A NULL map is an argument error, as is a key count with no key table.
-	 * contract: include/mackie/mackie.h mackie_map_check ("MACKIE_E_ARG for NULL"); struct mackie_map keys ("NULL when n_keys is 0")
+	 * contract: include/mackie/protocol.h mackie_map_check ("MACKIE_E_ARG for NULL"); struct mackie_map keys ("NULL when n_keys is 0")
 	 * mutant: src/mackie_map.c:34 `MACKIE_E_ARG` -> `MACKIE_E_RANGE`
 	 * input: map-keys-null */
 	if (mackie_map_check(NULL) != SPEC_E_ARG || (want == SPEC_E_ARG && rc != SPEC_E_ARG))
 		abort();
 	/* A map whose notes and CCs are 7-bit, whose notes differ, whose keys have ids and whose
 	 * displays fit is accepted.
-	 * contract: include/mackie/mackie.h mackie_map_check
+	 * contract: include/mackie/protocol.h mackie_map_check
 	 * mutant: src/mackie_map.c:57 `m->jog_cc > 0x7f` -> `m->jog_cc > 0x3f`
 	 * input: map-jog-127
 	 * mutant: src/mackie_map.c:55 `m->timecode_cc + m->timecode_digits - 1 > 0x7f` -> `m->timecode_cc + m->timecode_digits > 0x7f`
@@ -155,7 +155,7 @@ FUZZ_CHECK check_verdict(const struct fuzz_map *fm)
 	if (want == SPEC_OK && rc != SPEC_OK)
 		abort();
 	/* Anything else is out of range.
-	 * contract: include/mackie/mackie.h mackie_map_check ("MACKIE_E_RANGE otherwise")
+	 * contract: include/mackie/protocol.h mackie_map_check ("MACKIE_E_RANGE otherwise")
 	 * mutant: src/mackie_map.c:23 `note > 0x7f || seen[note]` -> `note > 0x7f`
 	 * input: map-note-twice
 	 * mutant: src/mackie_map.c:46 `!m->keys[k].id || ` -> ``
@@ -199,13 +199,13 @@ FUZZ_CHECK check_usable(const struct fuzz_map *fm)
 		bad |= mackie_ring_encode(&fm->m, e, 5.5, MACKIE_RING_WRAP, 1, &ring) != SPEC_OK || !data7(&ring);
 	/* A map the check accepts makes only 7-bit bytes: a ring for each encoder, the
 	 * assignment display and the timecode display, whose CCs stay inside the map's own.
-	 * contract: include/mackie/mackie.h mackie_map_check ("a map every encoder and decoder can use")
+	 * contract: include/mackie/protocol.h mackie_map_check ("a map every encoder and decoder can use")
 	 * mutant: src/mackie_codec.c:191 `m->ring_cc[encoder] & 0x7f` -> `m->ring_cc[encoder] | 0x80`
 	 * input: map-display-edge */
 	if (bad)
 		abort();
 	/* The assignment display's left digit is one CC above the map's.
-	 * contract: include/mackie/mackie.h struct mackie_map assignment_cc; mackie_codec.h mackie_assignment_encode
+	 * contract: include/mackie/protocol.h struct mackie_map assignment_cc; mackie_codec.h mackie_assignment_encode
 	 * mutant: src/mackie_display.c:88 `m->assignment_cc + 1 - i` -> `m->assignment_cc + 2 - i`
 	 * input: map-assign-126
 	 * mutant: src/mackie_display.c:88 `m->assignment_cc + 1 - i` -> `m->assignment_cc`
@@ -219,7 +219,7 @@ FUZZ_CHECK check_usable(const struct fuzz_map *fm)
 		bad = !data7(&out[i]) || out[i].bytes[1] != (uint8_t)(fm->m.timecode_cc + n - 1 - i);
 	/* The timecode display writes one CC per digit, from the map's CC up by the digits, the
 	 * leftmost digit on the highest.
-	 * contract: include/mackie/mackie.h struct mackie_map timecode_cc; mackie_codec.h mackie_timecode_encode
+	 * contract: include/mackie/protocol.h struct mackie_map timecode_cc; mackie_codec.h mackie_timecode_encode
 	 * mutant: src/mackie_display.c:68 `m->timecode_cc + digits - 1 - i` -> `m->timecode_cc + digits - i`
 	 * input: map-display-edge
 	 * mutant: src/mackie_display.c:68 `m->timecode_cc + digits - 1 - i` -> `m->timecode_cc + digits - 1`
@@ -235,7 +235,7 @@ FUZZ_CHECK check_strerror(int code)
 		: code == -4 ? "message of another kind" : "unknown error";
 
 	/* Each status has its text and any other code is unknown.
-	 * contract: include/mackie/mackie.h enum mackie_status, mackie_strerror
+	 * contract: include/mackie/protocol.h enum mackie_status, mackie_strerror
 	 * mutant: src/mackie_map.c:14 `"value out of range"` -> `"value out of bounds"`
 	 * input: strerror-range
 	 * mutant: src/mackie_map.c:16 `"unknown error"` -> `"error"`

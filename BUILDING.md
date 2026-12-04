@@ -18,7 +18,7 @@ The code is plain C11 built with `-Wall -Wextra -Werror`, so a warning is a buil
 `$(PREFIX)/lib` (`LIBDIR=` to change it) and a pkg-config file, so a consumer builds with:
 
 ```
-cc app.c $(pkg-config --cflags --libs libmackie)
+cc app.c $(pkg-config --cflags --libs mackie)
 ```
 
 ## Tests

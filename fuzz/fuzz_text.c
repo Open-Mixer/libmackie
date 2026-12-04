@@ -30,7 +30,7 @@
  *     first two UTF-16 units of the text padded with blanks.
  *   - segment: a character's seven-segment code is the table of spec_seg.
  */
-#include <mackie/mackie_codec.h>
+#include <mackie/codec.h>
 
 #include "fuzz.h"
 
@@ -76,7 +76,7 @@ FUZZ_CHECK check_scribble(const char *text, unsigned offset, uint8_t model)
 	int rc = mackie_scribble_encode(offset, text, model, &out);
 
 	/* A NULL text or result is an argument error.
-	 * contract: include/mackie/mackie_codec.h, "MACKIE_E_ARG for a NULL pointer"; mackie.h
+	 * contract: include/mackie/codec.h, "MACKIE_E_ARG for a NULL pointer"; mackie.h
 	 * mutant: src/mackie_sysex.c:57 `MACKIE_E_ARG` -> `MACKIE_E_RANGE`
 	 * input: scribble-null */
 	if (mackie_scribble_encode(offset, NULL, model, &out) != SPEC_E_ARG ||
@@ -84,7 +84,7 @@ FUZZ_CHECK check_scribble(const char *text, unsigned offset, uint8_t model)
 		abort();
 	/* The write is the header, the offset's low 7 bits, the text's characters up to cell 112
 	 * as printable ASCII or a space, and F7.
-	 * contract: include/mackie/mackie_codec.h mackie_scribble_encode; mackie.h MACKIE_SYSEX_LCD
+	 * contract: include/mackie/codec.h mackie_scribble_encode; mackie.h MACKIE_SYSEX_LCD
 	 * mutant: src/mackie_sysex.c:33 `0x20 && cp <= 0x7e` -> `0x20 && cp <= 0x7f`
 	 * input: scribble-del
 	 * mutant: src/mackie_sysex.c:43 `put(out, offset & 0x7f)` -> `put(out, offset & 0xff)`
@@ -112,7 +112,7 @@ FUZZ_CHECK check_strip(const char *text, unsigned strip, unsigned row, uint8_t m
 
 	/* A row other than the top or the bottom is out of range, and the result is left as it
 	 * was.
-	 * contract: include/mackie/mackie_codec.h mackie_strip_scribble_encode
+	 * contract: include/mackie/codec.h mackie_strip_scribble_encode
 	 * mutant: src/mackie_sysex.c:72 `row > 1` -> `row > 2`
 	 * input: strip-row-2 */
 	if (row > 1 && (rc != SPEC_E_RANGE || memcmp(&out, &was, sizeof out)))
@@ -126,7 +126,7 @@ FUZZ_CHECK check_strip(const char *text, unsigned strip, unsigned row, uint8_t m
 	size_t wn = expect_write(row * SPEC_LCD_ROW + strip * SPEC_CELL, cp, k, model, want);
 	/* The cell is the text cut to 7 UTF-16 units, padded with spaces to 7, written at the
 	 * strip's slice of its row.
-	 * contract: include/mackie/mackie_codec.h mackie_strip_scribble_encode
+	 * contract: include/mackie/codec.h mackie_strip_scribble_encode
 	 * mutant: src/mackie_sysex.c:79 `row * MACKIE_LCD_ROW_CHARS + strip * MACKIE_STRIP_CELL_CHARS` -> `row * MACKIE_LCD_ROW_CHARS + strip * 8`
 	 * input: strip-4-bottom
 	 * mutant: src/mackie_sysex.c:75 `got = mackie_utf16_head(text, u, MACKIE_STRIP_CELL_CHARS)` -> `got = mackie_utf16_head(text, u, MACKIE_STRIP_CELL_CHARS - 1)`
@@ -161,7 +161,7 @@ FUZZ_CHECK check_timecode(const struct fuzz_map *fm, const char *text, size_t ca
 		      out[i].bytes[1] != (uint8_t)(fm->m.timecode_cc + d - 1 - i) ||
 		      out[i].bytes[2] != spec_seg(cp[i]);
 	/* When the room is short of the characters the display needs, it is not written.
-	 * contract: include/mackie/mackie_codec.h mackie_timecode_encode ("MACKIE_E_SPACE when cap is short of them")
+	 * contract: include/mackie/codec.h mackie_timecode_encode ("MACKIE_E_SPACE when cap is short of them")
 	 * mutant: src/mackie_display.c:65 `return MACKIE_E_SPACE` -> `return MACKIE_E_RANGE`
 	 * input: timecode-no-room
 	 * mutant: src/mackie_display.c:65 `return MACKIE_E_SPACE` -> `return cap ? (out[0].len = 0, MACKIE_E_SPACE) : MACKIE_E_SPACE`
@@ -170,7 +170,7 @@ FUZZ_CHECK check_timecode(const struct fuzz_map *fm, const char *text, size_t ca
 		abort();
 	/* The characters count and one Control Change is made for each, leftmost digit's CC
 	 * first and going down, the seven-segment code of the character as its data.
-	 * contract: include/mackie/mackie_codec.h mackie_timecode_encode; mackie.h struct mackie_map timecode_cc
+	 * contract: include/mackie/codec.h mackie_timecode_encode; mackie.h struct mackie_map timecode_cc
 	 * mutant: src/mackie_display.c:68 `m->timecode_cc + digits - 1 - i` -> `m->timecode_cc + digits - i`
 	 * input: timecode-text
 	 * mutant: src/mackie_display.c:69 `mackie_seven_segment_code(cp[i])` -> `mackie_seven_segment_code(cp[i]) & 0x1f`
@@ -202,7 +202,7 @@ FUZZ_CHECK check_assignment(const struct fuzz_map *fm, const char *text)
 		       out[i].bytes[2] != spec_seg(u[i]);
 	/* Two Control Changes, the left digit's CC (one above the map's) then the right's, each
 	 * the seven-segment code of one UTF-16 unit of the text padded with blanks.
-	 * contract: include/mackie/mackie_codec.h mackie_assignment_encode
+	 * contract: include/mackie/codec.h mackie_assignment_encode
 	 * mutant: src/mackie_display.c:88 `m->assignment_cc + 1 - i` -> `m->assignment_cc - i`
 	 * input: assignment-text
 	 * mutant: src/mackie_display.c:79 `u[2] = { ' ', ' ' }` -> `u[2] = { '0', ' ' }`
@@ -215,7 +215,7 @@ FUZZ_CHECK check_segment(uint32_t cp)
 {
 	/* A character's seven-segment code folds lower case up, folds the few characters whose
 	 * upper case begins with a letter, and is a blank for what the display cannot draw.
-	 * contract: include/mackie/mackie_codec.h mackie_seven_segment_code
+	 * contract: include/mackie/codec.h mackie_seven_segment_code
 	 * mutant: src/mackie_display.c:29 `c >= 'a' && c <= 'z'` -> `c >= 'a' && c <= 'y'`
 	 * input: segment-lower
 	 * mutant: src/mackie_display.c:34 `FOLDS[i].cp == cp` -> `FOLDS[i].cp == (cp & 0xffff)`

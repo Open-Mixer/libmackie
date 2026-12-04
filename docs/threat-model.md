@@ -45,7 +45,7 @@ detect it.
 ## What the code assumes and enforces
 
 - **Arguments.** A NULL pointer, or NULL with a nonzero length, returns `MACKIE_E_ARG`. Return codes
-  are listed in `include/mackie/mackie.h` and `mackie_strerror` (`src/mackie_map.c`).
+  are listed in `include/mackie/protocol.h` and `mackie_strerror` (`src/mackie_map.c`).
 - **Decoders** (`src/mackie_codec.c`) never read past `len`. A missing data byte reads as 0. A
   message of another type, channel, note or CC returns `MACKIE_E_NOT_MINE` and leaves `*out`
   unchanged.
