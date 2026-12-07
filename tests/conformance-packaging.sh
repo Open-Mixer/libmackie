@@ -18,22 +18,20 @@ check() {
 	t=$1 bad=0
 	ver=$(cat "$t/VERSION" 2>/dev/null)
 	hdr=$t/include/mackie/mackie.h spec=$t/packaging/libmackie.spec
-	hver=$(sed -n 's/^#define MACKIE_VERSION_STRING "\(.*\)"/\1/p' "$hdr")
 	abi=$(sed -n 's/^#define MACKIE_ABI  *\([0-9][0-9]*\)$/\1/p' "$hdr")
 	if [ -z "$ver" ] || [ -z "$abi" ]; then
 		echo "  could not read VERSION or MACKIE_ABI"
 		return 1
 	fi
-	spec_ver=$(sed -n 's/^Version: *//p' "$spec")
 	spec_abi=$(sed -n 's/^%global abi  *//p' "$spec")
-	deb_ver=$(sed -n '1s/^[^ ]* (\([^)]*\)).*/\1/p' "$t/debian/changelog")
-	deb_ver=${deb_ver%%~*}   # an untagged build stamps ~git<sha> on the top entry,
 	deb_ver=${deb_ver%%+*}   # a staged one +git<sha>
 	deb_abi=$(sed -n 's/^Package: libmackie\([0-9][0-9]*\)$/\1/p' "$t/debian/control")
 
-	[ "$hver" = "$ver" ] || { echo "  ARM 1: mackie.h says $hver, VERSION says $ver"; bad=1; }
-	[ "$spec_ver" = "$ver" ] || { echo "  ARM 1: the spec says Version $spec_ver, VERSION says $ver"; bad=1; }
-	[ "$deb_ver" = "$ver" ] || { echo "  ARM 1: debian/changelog says $deb_ver, VERSION says $ver"; bad=1; }
+	if [ -d "${OPENMIXER_DOTGITHUB:-}" ]; then   # version-sites.txt: the list devel-bump.py raises, read by the shared action's script
+		vs=$(sh "$OPENMIXER_DOTGITHUB/.github/actions/version-sites/check.sh" "$t" 2>&1) || { echo "  ARM 1: $vs"; bad=1; }
+	else
+		echo "  ARM 1: OPENMIXER_DOTGITHUB (a checkout of Open-Mixer/.github at openmixer-v1) is not set: the version sites cannot be read"; bad=1
+	fi
 	[ "$spec_abi" = "$abi" ] || { echo "  ARM 2: the spec's abi is $spec_abi, MACKIE_ABI is $abi"; bad=1; }
 	[ "$deb_abi" = "$abi" ] || { echo "  ARM 2: debian/control builds libmackie$deb_abi, MACKIE_ABI is $abi"; bad=1; }
 	p="libmackie$abi"
@@ -45,7 +43,7 @@ check() {
 
 plant() { # dir [sed-expression file]
 	mkdir -p "$1/include/mackie" "$1/packaging" "$1/debian"
-	cp "$ROOT/VERSION" "$1/"
+	cp "$ROOT/VERSION" "$ROOT/version-sites.txt" "$1/"
 	cp "$ROOT/include/mackie/mackie.h" "$1/include/mackie/"
 	cp "$ROOT/packaging/libmackie.spec" "$1/packaging/"
 	cp "$ROOT/debian/changelog" "$ROOT/debian/control" "$ROOT"/debian/*.install "$1/debian/"
