@@ -24,7 +24,6 @@ check() {
 		return 1
 	fi
 	spec_abi=$(sed -n 's/^%global abi  *//p' "$spec")
-	deb_ver=${deb_ver%%+*}   # a staged one +git<sha>
 	deb_abi=$(sed -n 's/^Package: libmackie\([0-9][0-9]*\)$/\1/p' "$t/debian/control")
 
 	if [ -d "${OPENMIXER_DOTGITHUB:-}" ]; then   # version-sites.txt: the list devel-bump.py raises, read by the shared action's script
