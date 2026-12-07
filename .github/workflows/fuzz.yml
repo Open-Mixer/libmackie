@@ -22,7 +22,7 @@ jobs:
   # the cells the harnesses run: check-matrix's answer (Fedora 45 alone;
   # the quick set while a release wave is open, the whole matrix declared here otherwise)
   checks:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.OMX_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     outputs:
       rpm: ${{ steps.m.outputs.rpm }}
@@ -39,7 +39,7 @@ jobs:
     needs: checks
     if: needs.checks.outputs.rpm-count != '0'
     name: fuzz the channel messages, the sysex, the text and the map (${{ matrix.cell.image }})
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.OMX_RUNNER || 'ubuntu-latest' }}
     # A backstop: fuzz-run spends 60 s on each of five harnesses, and fuzz-sabotage and
     # fuzz-records run seeds only.
     timeout-minutes: 40
