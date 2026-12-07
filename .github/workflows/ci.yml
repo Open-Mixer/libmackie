@@ -16,7 +16,7 @@ concurrency:
 jobs:
   trigger-gate:
     name: only this workflow runs on a pull request
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.OMX_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
@@ -26,7 +26,7 @@ jobs:
 
   # no Fedora release written into a job: the cells come from check-matrix (rule 11-10, ruling D25)
   fedora-cells:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.OMX_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
@@ -42,7 +42,7 @@ jobs:
   # the cells the build and the tests run: check-matrix's answer (Fedora 45 alone;
   # the quick set while a release wave is open, the whole matrix declared here otherwise)
   checks:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.OMX_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     outputs:
       cells: ${{ steps.m.outputs.cells }}
@@ -62,7 +62,7 @@ jobs:
     needs: checks
     if: needs.checks.outputs.count != '0'
     name: build + test (${{ matrix.cell.image }})
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.OMX_RUNNER || 'ubuntu-latest' }}
     # A backstop only: every test carries its own timeout (tests/run-test.sh).
     timeout-minutes: 20
     strategy:
