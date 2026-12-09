@@ -7,7 +7,7 @@ Version:        0.1.2
 # it. It copies MACKIE_ABI of include/mackie/mackie.h, and tests/conformance-packaging.sh (in
 # make test) refuses a copy that disagrees.
 %global abi 0
-Release:        1%{?dist}
+Release:        %{?omx_build}%{!?omx_build:1}%{?dist}
 Summary:        Encode and decode the Mackie Control protocol of MIDI control surfaces
 
 License:        GPL-3.0-or-later
