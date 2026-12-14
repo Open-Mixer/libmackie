@@ -28,7 +28,7 @@ into an allocation of exactly its length, so a read one byte past it is a saniti
 No check compares libmackie with itself. `fuzz/spec.h` holds the wire format as the harnesses read
 it: the status bytes and sub-commands, RFC 3629's table of well-formed UTF-8, the UTF-16 slice and
 iteration the header describes, the seven-segment folds, and a rounding done in integers. The
-handshake response is held to the exchange captured live from an X-Touch, as `mackie.h` records it.
+handshake response is held to the exchange captured live from an X-Touch, as `protocol.h` records it.
 Each check carries a `contract:` line that names what it stands on.
 
 ## The checks

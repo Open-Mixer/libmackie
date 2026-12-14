@@ -17,7 +17,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <mackie/mackie.h>
+#include <mackie/protocol.h>
 
 #include "spec.h"
 

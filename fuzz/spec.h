@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
 /* The protocol as the harnesses hold it, written from the Mackie Control wire format and the
- * contracts in include/mackie/mackie.h and mackie_codec.h, and from the bytes captured live
+ * contracts in include/mackie/protocol.h and codec.h, and from the bytes captured live
  * from an X-Touch (the MACKIE_HS_* exchange). No check compares libmackie with itself: a
  * check that takes its expected value from the code it judges holds for a library that is
  * wrong the same way. Every value here stands on a `contract:` line at the check that uses
@@ -18,7 +18,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* return codes, mackie.h enum mackie_status */
+/* return codes, protocol.h enum mackie_status */
 #define SPEC_OK         0
 #define SPEC_E_ARG      (-1)
 #define SPEC_E_SPACE    (-2)
@@ -54,7 +54,7 @@
 #define SPEC_STRIPS     8
 #define SPEC_COLOURS    8
 
-/* the buttons of mackie_codec.h's enum mackie_button_kind, in its order */
+/* the buttons of codec.h's enum mackie_button_kind, in its order */
 #define SPEC_BTN_STRIP0 1   /* REC, SOLO, MUTE, SELECT, VPOT_PUSH: 1 + the button */
 #define SPEC_BTN_TOUCH  6
 #define SPEC_BTN_GLOBAL 7   /* BANK_LEFT ...: 7 + the global */
@@ -68,7 +68,7 @@
 
 /* `value` clamped into [0, hi] and rounded, a half up, times `scale` for the fader: the
  * number is n / 2^20, so n * scale + 2^19 shifted down by 20 is floor(x * scale + 1/2) with
- * no floating point in it. NaN reads as 0 (mackie_codec.h: "NaN reads as 0"). */
+ * no floating point in it. NaN reads as 0 (codec.h: "NaN reads as 0"). */
 static inline unsigned spec_scaled(int kind, int64_t n, unsigned hi, unsigned scale)
 {
 	if (kind == SPEC_NUM_NAN || kind == SPEC_NUM_NEG)
@@ -84,7 +84,7 @@ static inline unsigned spec_scaled(int kind, int64_t n, unsigned hi, unsigned sc
  * RFC 3629 (table of byte ranges: C2..DF 80..BF; E0 A0..BF 80..BF; E1..EC and EE..EF 80..BF
  * 80..BF; ED 80..9F 80..BF; F0 90..BF 80..BF 80..BF; F1..F3 80..BF x3; F4 80..8F 80..BF
  * 80..BF), anything else U+FFFD and one byte consumed. 0 at the end.
- * contract: include/mackie/mackie_codec.h, the head comment; src/mackie_text.h */
+ * contract: include/mackie/codec.h, the head comment; src/mackie_text.h */
 static inline uint32_t spec_utf8(const unsigned char **pp)
 {
 	const unsigned char *s = *pp;
@@ -169,7 +169,7 @@ static inline size_t spec_chars(const uint16_t *u, size_t n, uint32_t *cp)
  * to upper, and anything else is a blank (0x20). A few characters above ASCII fold to a
  * letter because their upper case begins with one ('ß' is "SS"); those are the TypeScript's
  * toUpperCase() tables, which only tools/gen-goldens.mjs and src/mackie_display.c hold.
- * contract: include/mackie/mackie_codec.h mackie_seven_segment_code */
+ * contract: include/mackie/codec.h mackie_seven_segment_code */
 static inline int spec_seg(uint32_t c)
 {
 	static const struct { uint32_t cp; char up; } fold[] = {

@@ -3,9 +3,9 @@
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
 # The version and the soname have one definition each, and every copy must agree with it:
-#   ARM 1  VERSION is the version: mackie.h's MACKIE_VERSION_STRING, the spec's Version and the top
+#   ARM 1  VERSION is the version: protocol.h's MACKIE_VERSION_STRING, the spec's Version and the top
 #          entry of debian/changelog say the same;
-#   ARM 2  MACKIE_ABI of mackie.h is the spec's %global abi and the N of the libmackieN package,
+#   ARM 2  MACKIE_ABI of protocol.h is the spec's %global abi and the N of the libmackieN package,
 #          and debian/libmackie-dev depends on that package by that name.
 # It reads files, not git, so it also runs from a release tarball. A planted copy with the spec at
 # another version runs first and must be refused, so the check cannot pass vacuously.
@@ -17,7 +17,7 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 check() {
 	t=$1 bad=0
 	ver=$(cat "$t/VERSION" 2>/dev/null)
-	hdr=$t/include/mackie/mackie.h spec=$t/packaging/libmackie.spec
+	hdr=$t/include/mackie/protocol.h spec=$t/packaging/libmackie.spec
 	hver=$(sed -n 's/^#define MACKIE_VERSION_STRING "\(.*\)"/\1/p' "$hdr")
 	abi=$(sed -n 's/^#define MACKIE_ABI  *\([0-9][0-9]*\)$/\1/p' "$hdr")
 	if [ -z "$ver" ] || [ -z "$abi" ]; then
@@ -31,7 +31,7 @@ check() {
 	deb_ver=${deb_ver%%+*}   # a staged one +git<sha>
 	deb_abi=$(sed -n 's/^Package: libmackie\([0-9][0-9]*\)$/\1/p' "$t/debian/control")
 
-	[ "$hver" = "$ver" ] || { echo "  ARM 1: mackie.h says $hver, VERSION says $ver"; bad=1; }
+	[ "$hver" = "$ver" ] || { echo "  ARM 1: protocol.h says $hver, VERSION says $ver"; bad=1; }
 	[ "$spec_ver" = "$ver" ] || { echo "  ARM 1: the spec says Version $spec_ver, VERSION says $ver"; bad=1; }
 	[ "$deb_ver" = "$ver" ] || { echo "  ARM 1: debian/changelog says $deb_ver, VERSION says $ver"; bad=1; }
 	[ "$spec_abi" = "$abi" ] || { echo "  ARM 2: the spec's abi is $spec_abi, MACKIE_ABI is $abi"; bad=1; }
@@ -46,7 +46,7 @@ check() {
 plant() { # dir [sed-expression file]
 	mkdir -p "$1/include/mackie" "$1/packaging" "$1/debian"
 	cp "$ROOT/VERSION" "$1/"
-	cp "$ROOT/include/mackie/mackie.h" "$1/include/mackie/"
+	cp "$ROOT/include/mackie/protocol.h" "$1/include/mackie/"
 	cp "$ROOT/packaging/libmackie.spec" "$1/packaging/"
 	cp "$ROOT/debian/changelog" "$ROOT/debian/control" "$ROOT"/debian/*.install "$1/debian/"
 	[ $# -lt 3 ] || sed -i "$2" "$1/$3"
@@ -60,4 +60,4 @@ if check "$tmp/bad" >/dev/null; then
 	exit 2
 fi
 check "$ROOT" || exit 1
-echo "conformance-packaging: VERSION $(cat "$ROOT/VERSION"), soname $(sed -n 's/^#define MACKIE_ABI  *//p' "$ROOT/include/mackie/mackie.h") agree everywhere"
+echo "conformance-packaging: VERSION $(cat "$ROOT/VERSION"), soname $(sed -n 's/^#define MACKIE_ABI  *//p' "$ROOT/include/mackie/protocol.h") agree everywhere"

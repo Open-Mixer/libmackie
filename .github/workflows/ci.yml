@@ -91,7 +91,7 @@ jobs:
         run: |
           make install PREFIX=/usr DESTDIR="$PWD/stage"
           cat > consumer.c <<'C'
-          #include <mackie/mackie_codec.h>
+          #include <mackie/codec.h>
           int main(void)
           {
                   struct mackie_msg m;
@@ -99,7 +99,7 @@ jobs:
           }
           C
           PKG_CONFIG_SYSROOT_DIR="$PWD/stage" PKG_CONFIG_LIBDIR="$PWD/stage/usr/lib/pkgconfig" \
-            sh -c 'cc consumer.c $(pkg-config --cflags --libs libmackie) -o consumer'
+            sh -c 'cc consumer.c $(pkg-config --cflags --libs mackie) -o consumer'
           ./consumer
 
   # the checks every OpenMixer repository runs on what it publishes: commit messages, private references, and no

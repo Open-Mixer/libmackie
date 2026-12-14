@@ -8,7 +8,7 @@
 
 #include <stdio.h>
 #include <string.h>
-#include <mackie/mackie.h>
+#include <mackie/protocol.h>
 
 static int fails, checks;
 
