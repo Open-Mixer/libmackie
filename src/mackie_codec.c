@@ -3,7 +3,7 @@
  *
  * Faders, buttons, V-Pots and meters: the channel messages.
  */
-#include <mackie/mackie_codec.h>
+#include <mackie/codec.h>
 #include "mackie_round.h"
 
 static void put3(struct mackie_msg *out, unsigned a, unsigned b, unsigned c)

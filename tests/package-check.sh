@@ -26,8 +26,8 @@ fi
 tmp=$(mktemp -d)
 cat > "$tmp/consumer.c" <<'C'
 #include <stdio.h>
-#include <mackie/mackie.h>
-#include <mackie/mackie_codec.h>
+#include <mackie/protocol.h>
+#include <mackie/codec.h>
 int main(void)
 {
 	struct mackie_msg m;
@@ -38,9 +38,9 @@ int main(void)
 	return m.bytes[0] == 0xe0 && m.bytes[1] == 0x7f && m.bytes[2] == 0x7f ? 0 : 1;
 }
 C
-cc "$tmp/consumer.c" $(pkg-config --cflags --libs libmackie) -o "$tmp/consumer"
+cc "$tmp/consumer.c" $(pkg-config --cflags --libs mackie) -o "$tmp/consumer"
 "$tmp/consumer"
 # linked against the shared object, not a copy
 ldd "$tmp/consumer" | grep -q 'libmackie\.so\.0 => /' || { echo "FAIL: not linked to libmackie.so.0"; exit 1; }
-pkg-config --modversion libmackie
+pkg-config --modversion mackie
 echo "package-check: ok"

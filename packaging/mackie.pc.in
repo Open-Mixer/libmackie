@@ -2,7 +2,7 @@ prefix=@PREFIX@
 libdir=@LIBDIR@
 includedir=@INCDIR@
 
-Name: libmackie
+Name: mackie
 Description: Mackie Control (MCU) protocol codec for motorised MIDI control surfaces
 Version: @VERSION@
 Libs: -L${libdir} -lmackie

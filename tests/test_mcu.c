@@ -17,7 +17,7 @@
 #include "check.h"
 #include "golden/mcu_golden.h"
 
-#include <mackie/mackie_codec.h>
+#include <mackie/codec.h>
 
 static const struct mackie_map *MAP = &golden_map;
 

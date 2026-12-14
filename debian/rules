@@ -5,7 +5,7 @@ include /usr/share/dpkg/buildflags.mk
 
 MULTIARCH = $(shell dpkg-architecture -qDEB_HOST_MULTIARCH)
 
-# The soname's major is MACKIE_ABI of include/mackie/mackie.h; the package name libmackie0
+# The soname's major is MACKIE_ABI of include/mackie/protocol.h; the package name libmackie0
 # carries it, and tests/conformance-packaging.sh holds the two to each other.
 %:
 	dh $@

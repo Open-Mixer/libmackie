@@ -1,3 +1,4 @@
-usr/include/mackie
+usr/include/mackie/codec.h
+usr/include/mackie/protocol.h
 usr/lib/*/libmackie.so
-usr/lib/*/pkgconfig/libmackie.pc
+usr/lib/*/pkgconfig/mackie.pc

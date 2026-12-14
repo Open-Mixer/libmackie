@@ -24,8 +24,8 @@
  * challenge-to-response formula itself, which the X-Touch does not enforce) keep the
  * widely documented choice and say so where they are defined.
  */
-#ifndef MACKIE_H
-#define MACKIE_H
+#ifndef MACKIE_PROTOCOL_H
+#define MACKIE_PROTOCOL_H
 
 #include <stddef.h>
 #include <stdint.h>
@@ -35,9 +35,9 @@ extern "C" {
 #endif
 
 #define MACKIE_VERSION_MAJOR  0
-#define MACKIE_VERSION_MINOR  1
-#define MACKIE_VERSION_PATCH  1
-#define MACKIE_VERSION_STRING "0.1.2"
+#define MACKIE_VERSION_MINOR  2
+#define MACKIE_VERSION_PATCH  0
+#define MACKIE_VERSION_STRING "0.2.0"
 /* The soname's major: libmackie.so.MACKIE_ABI. packaging/libmackie.spec and debian/ carry
  * copies; tests/conformance-packaging.sh holds them to it, and the version to the VERSION
  * file. */
@@ -224,4 +224,4 @@ int mackie_map_check(const struct mackie_map *m);
 }
 #endif
 
-#endif /* MACKIE_H */
+#endif /* MACKIE_PROTOCOL_H */

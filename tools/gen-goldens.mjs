@@ -83,7 +83,7 @@ w('');
 w('#include <math.h>');
 w('#include <stddef.h>');
 w('#include <stdint.h>');
-w('#include <mackie/mackie_codec.h>');
+w('#include <mackie/codec.h>');
 w('');
 
 // ---- the map -------------------------------------------------------------------------------

@@ -11,8 +11,8 @@ tmp=$(mktemp -d) || exit 2
 trap 'rm -rf "$tmp"' EXIT
 make -s -C "$top" install PREFIX=/usr DESTDIR="$tmp/root" >/dev/null || { echo "FAIL: make install"; exit 1; }
 cat > "$tmp/consumer.c" <<'C'
-#include <mackie/mackie.h>
-#include <mackie/mackie_codec.h>
+#include <mackie/protocol.h>
+#include <mackie/codec.h>
 int main(void)
 {
 	struct mackie_msg m;
@@ -22,12 +22,12 @@ int main(void)
 }
 C
 PKG_CONFIG_SYSROOT_DIR="$tmp/root" PKG_CONFIG_LIBDIR="$tmp/root/usr/lib/pkgconfig" \
-	sh -c "${CC:-cc} '$tmp/consumer.c' \$(pkg-config --cflags --libs libmackie) -o '$tmp/consumer'" ||
+	sh -c "${CC:-cc} '$tmp/consumer.c' \$(pkg-config --cflags --libs mackie) -o '$tmp/consumer'" ||
 	{ echo "FAIL: a consumer does not build against the installed tree"; exit 1; }
 "$tmp/consumer" || { echo "FAIL: the consumer gave the wrong answer"; exit 1; }
 
 # A second install to another prefix names that prefix: nothing from the first one is reused.
 make -s -C "$top" install PREFIX=/opt/elsewhere DESTDIR="$tmp/other" >/dev/null || { echo "FAIL: second make install"; exit 1; }
-grep -qx 'includedir=/opt/elsewhere/include' "$tmp/other/opt/elsewhere/lib/pkgconfig/libmackie.pc" ||
-	{ echo "FAIL: libmackie.pc of the second install names another prefix"; exit 1; }
+grep -qx 'includedir=/opt/elsewhere/include' "$tmp/other/opt/elsewhere/lib/pkgconfig/mackie.pc" ||
+	{ echo "FAIL: mackie.pc of the second install names another prefix"; exit 1; }
 echo "test_install: ok"

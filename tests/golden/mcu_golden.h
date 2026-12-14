@@ -12,7 +12,7 @@
 #include <math.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <mackie/mackie_codec.h>
+#include <mackie/codec.h>
 
 /* ---- the X-Touch control map, as the TypeScript resolves it from its profile ---- */
 static const struct mackie_key golden_keys[] = {

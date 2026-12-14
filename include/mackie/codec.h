@@ -19,7 +19,7 @@
 #ifndef MACKIE_CODEC_H
 #define MACKIE_CODEC_H
 
-#include <mackie/mackie.h>
+#include <mackie/protocol.h>
 
 #ifdef __cplusplus
 extern "C" {
