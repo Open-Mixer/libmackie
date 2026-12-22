@@ -66,6 +66,16 @@ test: $(TESTS)
 	$(RUN_TEST) tests/conformance-packaging.sh
 	$(RUN_TEST) tests/test_workflows.sh
 
+# The contract ratchet (omx-contract's omx-contract-ratchet, installed with omx-contract; never a copy here): every function
+# a change touches, internal ones too, states PRE: and POST: (or doxygen's @pre and @post) in its doc comment and checks
+# both, and a C struct that keeps state between calls says its invariant and checks it. Judged against the merge base with
+# origin/devel (CONTRACT_BASE=<ref> names another), so only touched code is held to it. CI runs it on every pull request.
+OMX_CONTRACT_RATCHET ?= omx-contract-ratchet
+.PHONY: contract-ratchet
+contract-ratchet:
+	$(OMX_CONTRACT_RATCHET) --self-test
+	$(OMX_CONTRACT_RATCHET) .
+
 # No tracked file points into a private repository: Open-Mixer/.github's private-refs check, from a checkout of
 # it (OPENMIXER_DOTGITHUB, else the cache clone, $(HOME)/.cache/omx/openmixer-dotgithub). CI runs it, with the commit message check, through the
 # public-sources-check workflow; the packages' builds do not, so `make test` does not either.

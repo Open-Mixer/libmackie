@@ -2,7 +2,7 @@
 # libmackie, the Mackie Control (MCU) protocol of motorised MIDI control surfaces such as the
 # Behringer X-Touch, as a codec with no I/O.
 Name:           libmackie
-Version:        0.2.0
+Version:        0.2.1
 # The soname's major. rpm derives this package's provides and every consumer's requires from
 # it. It copies MACKIE_ABI of include/mackie/protocol.h, and tests/conformance-packaging.sh (in
 # make test) refuses a copy that disagrees.
@@ -67,6 +67,10 @@ make CFLAGS="%{optflags}" test
 %{_libdir}/pkgconfig/mackie.pc
 
 %changelog
+* Tue Dec 22 2026 Pau Aliagas <linuxnow@gmail.com> - 0.2.1-1
+- A contract ratchet gate: every function a change touches states its PRE
+  and POST and checks both.
+
 * Mon Dec 14 2026 Pau Aliagas <linuxnow@gmail.com> - 0.2.0-1
 - The naming standard: the headers say what they hold, <mackie/protocol.h>
   and <mackie/codec.h>.

@@ -36,8 +36,8 @@ extern "C" {
 
 #define MACKIE_VERSION_MAJOR  0
 #define MACKIE_VERSION_MINOR  2
-#define MACKIE_VERSION_PATCH  0
-#define MACKIE_VERSION_STRING "0.2.0"
+#define MACKIE_VERSION_PATCH  1
+#define MACKIE_VERSION_STRING "0.2.1"
 /* The soname's major: libmackie.so.MACKIE_ABI. packaging/libmackie.spec and debian/ carry
  * copies; tests/conformance-packaging.sh holds them to it, and the version to the VERSION
  * file. */

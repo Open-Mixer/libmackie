@@ -7,6 +7,7 @@ Nothing else: no library outside libc, not even libm.
 make                          # libmackie.a
 make shared                   # libmackie.so.<version>, with its soname links
 make test                     # the unit suite, the same command CI runs
+make contract-ratchet         # every function your change touches states its PRE and POST and checks them
 make install PREFIX=/usr/local [DESTDIR=...]
 make clean
 ```
@@ -42,6 +43,12 @@ Open-Mixer/.github's, and CI runs them through its `public-sources-check` workfl
 kept here. `make public-sources` runs the private-refs check from a checkout of Open-Mixer/.github
 (`OPENMIXER_DOTGITHUB`, else `~/.cache/omx/openmixer-dotgithub`, the cache clone). The commit-msg hook in `.githooks` is the
 shared stub; enable it once per clone with `git config core.hooksPath .githooks`.
+
+`make contract-ratchet` runs omx-contract's `omx-contract-ratchet` (installed with omx-contract) over the whole tree: every
+function your change touches, internal ones too, needs a doc comment with `PRE:` and `POST:` lines, both checked (C:
+`OMXC_PRE` and `OMXC_POST` from `<omx-contract/check.h>`; Python: `assert` or `raise`), and a C struct that keeps state
+between calls needs its `@invariant`, checked with `OMXC_INVARIANT`. Only what you touch, against the merge base with devel;
+CI runs it on every pull request.
 
 ## Fuzzing
 
