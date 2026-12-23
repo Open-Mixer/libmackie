@@ -13,19 +13,14 @@ pitch-bend channel each control sits on comes from the host's own surface profil
 
 ## Install
 
-Fedora 44:
+Fedora 45 (x86_64, aarch64):
 
 ```
 sudo dnf install https://www.openmixer.org/rpm/openmixer-release.noarch.rpm
 sudo dnf install libmackie-devel
 ```
 
-Debian trixie (also Raspberry Pi OS):
-
-```
-curl -fsSLO https://www.openmixer.org/deb/openmixer-release.deb && sudo apt install ./openmixer-release.deb
-sudo apt install libmackie-dev
-```
+There is no Debian package. On Debian, build it from the source: [BUILDING.md](BUILDING.md).
 
 ## Start
 
