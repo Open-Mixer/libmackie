@@ -1,4 +1,4 @@
-Breaks the check of fuzz/fuzz_encode.c:68 (`position < 0 ? 0 : position > 1 ? 1 : position` becomes `position < 0 ? 0 : position` at src/mackie_codec.c:32).
+Breaks the check of fuzz/fuzz_encode.c:69 (`position < 0 ? 0 : position > 1 ? 1 : position` becomes `position < 0 ? 0 : position` at src/mackie_codec.c:32).
 Caught by the seed input "fader-over" of fuzz_encode.
 
 diff --git a/src/mackie_codec.c b/src/mackie_codec.c

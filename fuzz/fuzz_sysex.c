@@ -148,7 +148,9 @@ FUZZ_CHECK check_version(const uint8_t *msg, size_t len, uint8_t model, size_t c
 	 * mutant: src/mackie_sysex.c:227 `text[n] = '\0'` -> `text[n] = ' '`
 	 * input: version-reply
 	 * mutant: src/mackie_sysex.c:228 `(int)n` -> `(int)n + 1`
-	 * input: version-reply */
+	 * input: version-reply
+	 * mutant: src/mackie_sysex.c:224 `n + 1 > cap` -> `n + 1 >= cap`
+	 * input: version-fits */
 	if (rc != (int)n || memcmp(text, msg + 6, n) || text[n] != '\0')
 		abort();
 out:

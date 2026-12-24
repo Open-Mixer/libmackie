@@ -1,4 +1,4 @@
-Breaks the check of fuzz/fuzz_encode.c:110 (`state == MACKIE_LED_STATE_ON ? MACKIE_LED_ON` becomes `state == MACKIE_LED_STATE_ON ? MACKIE_LED_FLASH` at src/mackie_codec.c:119).
+Breaks the check of fuzz/fuzz_encode.c:111 (`state == MACKIE_LED_STATE_ON ? MACKIE_LED_ON` becomes `state == MACKIE_LED_STATE_ON ? MACKIE_LED_FLASH` at src/mackie_codec.c:119).
 Caught by the seed input "led-on" of fuzz_encode.
 
 diff --git a/src/mackie_codec.c b/src/mackie_codec.c

@@ -105,8 +105,10 @@ static void decode(void)
 	DECODE("vpot-cw",          0, 0x01ff, 0xb0, 0x22, 0x25);
 	DECODE("vpot-ccw",         0, 0x01ff, 0xb0, 0x21, 0x43);
 	DECODE("vpot-short",       0, 0x01ff, 0xb0, 0x20);
+	DECODE("vpot-long",        0, 0x01ff, 0xb0, 0x22, 0x25, 0x00);
 	DECODE("jog-ccw",          0, 0x01ff, 0xb0, 0x30, 0x41);
 	DECODE("jog-short",        0, 0x01ff, 0xb0, 0x30);
+	DECODE("jog-long",         0, 0x01ff, 0xb0, 0x30, 0x41, 0x00);
 	DECODE("jog-none",      0x80, 0x01ff, 0xb0, 0xff, 0x05);
 	begin("decode");
 	map_bytes(0, 0x01ff, 0, 3, 0, 2);
@@ -143,6 +145,7 @@ static void sysex(void)
 	SYSEX("version-query-reply", 0x14, 0x80 | 8, 0x00);
 	SYSEX("version-reply",       0x14, 0x80 | 16, 0x14, 'V', '1', '.', '2', '2');
 	SYSEX("version-exact-cap",   0x14, 0x80 | 5, 0x14, 'V', '1', '.', '2', '2');
+	SYSEX("version-fits",        0x14, 0x80 | 6, 0x14, 'V', '1', '.', '2', '2');
 	SYSEX("response-live",       0x14, 8, '0', 'B', '8', 'E');
 	SYSEX("response-short",      0x14, 8, 0x10, 0x20);
 	SYSEX("response-high",       0x14, 8, 0x7f, 0x7f, 0x00, 0x00);
@@ -185,6 +188,15 @@ static void text(void)
 	text_seed("segment-lower",        3, 8, 'z', "");
 	text_seed("segment-astral",       3, 8, 0x100df, "");
 	text_seed("segment-underscore",   3, 8, '_', "");
+	/* broken UTF-8 with a plain letter behind it: where the letter stands shows how many cells the
+	 * broken bytes took */
+	text_seed("utf8-lone-followers",  3, 8, 0, "\x81\x80\x80" "A");
+	text_seed("utf8-lead-f9",         3, 8, 0, "\xf9\x80\x80\x80" "A");
+	text_seed("utf8-cut-short",       3, 8, 0, "x\xc3" "A");
+	text_seed("utf8-overlong",        3, 8, 0, "\xc1\x81" "A");
+	text_seed("utf8-surrogate",       3, 8, 0, "\xed\xa0\x80" "A");
+	text_seed("utf8-past-last",       3, 8, 0, "\xf4\x90\x80\x80" "A");
+	text_seed("utf8-last",            3, 8, 0, "\xf4\x8f\xbf\xbf" "A");
 }
 
 /* a map op: the base byte, the map's bytes, the keys-NULL byte, edits (index, value), then the
@@ -210,18 +222,29 @@ static void map(void)
 	MAP("map-jog-127",      3, 0, 0, 0, 0, 86, 0x7f, 87, 0x00,);
 	MAP("map-jog-128",      3, 0, 0, 0, 0, 86, 0x80, 87, 0x00,);
 	MAP("map-jog-minus-2",  3, 0, 0, 0, 0, 86, 0xfe, 87, 0xff,);
+	MAP("map-jog-none",     3, 0, 0, 0, 0, 86, 0xff, 87, 0xff,);
 	MAP("map-display-edge", 15, 112, 0, 0, 0,);
+	MAP("map-display-past", 15, 112, 0, 0, 0, 84, 113,);
 	MAP("map-assign-126",   3, 0, 126, 0, 0,);
 	MAP("map-assign-127",   3, 0, 0, 0, 0, 83, 0x7f,);
 	MAP("map-digits-0",     3, 0, 0, 0, 0, 85, 0,);
+	MAP("map-digits-1",     0, 0, 0, 0, 0,);
 	MAP("map-digits-17",    3, 0, 0, 0, 0, 85, 17,);
 	MAP("map-note-128",     3, 0, 0, 0, 0, 0, 0x80,);
+	MAP("map-note-0",       3, 0, 0, 0, 0, 0, 0x00,);
 	MAP("map-note-twice",   3, 0, 0, 0, 0, 1, 0x10,);
+	MAP("map-touch-last",   3, 0, 0, 0, 0, 48, 0x10,);
+	MAP("map-global-first", 3, 0, 0, 0, 0, 49, 0x10,);
+	MAP("map-global-last",  3, 0, 0, 0, 0, 64, 0x10,);
 	MAP("map-key-no-id",    3, 0, 0, 0, 0, 97, 0x02,);
 	MAP("map-keys-null",    3, 0, 0, 1, 0,);
 	MAP("map-ring-cc-128",  3, 0, 0, 0, 0, 73, 0x80,);
 	MAP("map-vpot-cc-128",  3, 0, 0, 0, 0, 65, 0x80,);
+	MAP("map-ccs-127",      3, 0, 0, 0, 0, 72, 0x7f, 80, 0x7f,);
+	MAP("strerror-arg",     3, 0, 0, 0, -1,);
+	MAP("strerror-space",   3, 0, 0, 0, -2,);
 	MAP("strerror-range",   3, 0, 0, 0, -3,);
+	MAP("strerror-other-kind", 3, 0, 0, 0, -4,);
 	MAP("strerror-unknown", 3, 0, 0, 0, 5,);
 }
 
@@ -284,6 +307,7 @@ static void encode(void)
 	enc_op("colours-nine",    5, 0, F_NAN, 0, "\x09\x0a\x0b\x0c\x0d\x0e\x0f\x10\x09", "", 0);
 	enc_op("colours-eight",   5, 0, F_NAN, 0, "\x09\x0a\x0b\x0c\x0d\x0e\x0f\x11", "", 0);
 	enc_op("colour-prefix",   5, 0, F_NAN, 0, "redx", "", 0);
+	enc_op("colour-off",      5, 0, F_NAN, 0, "off", "", 0);
 	enc_op("colour-magenta",  5 | 0x40, 0, F_NAN, 0, "\x14", "", 0);
 	enc_op("colour-yellow",   5 | 0x40, 0, F_NAN, 0, "\x12", "", 0);
 	enc_op("reply-long-serial",   6, 0, F_NAN, 0, "123456789", "ab", 0);

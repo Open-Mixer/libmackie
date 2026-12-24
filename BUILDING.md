@@ -54,7 +54,8 @@ CI runs it on every pull request.
 
 `fuzz/README.md` describes the libFuzzer harnesses (clang, `make fuzz`, `make fuzz-run`) and the
 checks that hold them to their properties (`make fuzz-records`, `fuzz-sabotage`, `fuzz-coverage`).
-None of them is part of `make test`; `.github/workflows/fuzz.yml` runs them.
+`make test` runs every harness once over its stored inputs, built by the ordinary compiler
+(`make replay`); the rest needs clang and runs in `.github/workflows/fuzz.yml`, on a tag or by hand.
 
 ## The golden bytes
 

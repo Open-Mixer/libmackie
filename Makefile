@@ -59,7 +59,7 @@ $(SO): $(OBJS)
 
 shared: $(SO)
 
-test: $(TESTS)
+test: $(TESTS) replay
 	$(RUN_TEST) tests/test_mcu
 	$(RUN_TEST) tests/test_golden
 	$(RUN_TEST) tests/test_install.sh
@@ -109,7 +109,9 @@ install-shared: shared install-common
 # One libFuzzer harness per reader of bytes or text in fuzz/, each linked against a library of
 # its own: the same sources compiled with clang, AddressSanitizer, UndefinedBehaviorSanitizer
 # and libFuzzer's coverage hooks into build/fuzz/obj, so the ordinary build above is never
-# touched. None of these targets is part of `make test`.
+# touched. `make test` runs one of these targets, replay: it needs no clang and no sanitizer.
+#   make replay                 every harness over its seed corpus, built by $(CC) with
+#                               fuzz/standalone.c for its driver and linked with libmackie.a
 #   make fuzz                   build every harness
 #   make fuzz-run FUZZ_TIME=60  fuzz each for the budget; red on any crash, the input left in
 #                               fuzz/findings/
@@ -144,6 +146,22 @@ $(FUZZ_LIB): $(FUZZ_SRCS:%.c=$(FUZZ_BUILD)/obj/%.o)
 
 $(FUZZ_BUILD)/fuzz_%: fuzz/fuzz_%.c $(FUZZ_HDRS) $(FUZZ_LIB)
 	$(FUZZ_CC) $(FUZZ_CFLAGS) $(FUZZ_SAN) -fsanitize=fuzzer -MMD -MP -MF $@.d $(INC) -Ifuzz $< $(FUZZ_LIB) -o $@
+
+# The harnesses as ordinary test programs: the package's own compiler and flags, the library the
+# package ships, one run over the seeds each. A failed check aborts the program (exit 134); every
+# seed that does so is then named, and the `input:` record of that name in the harness is the check.
+REPLAY_BUILD := build/replay
+REPLAY_BINS  := $(FUZZ_HARNESSES:%=$(REPLAY_BUILD)/fuzz_%)
+
+$(REPLAY_BUILD)/fuzz_%: fuzz/fuzz_%.c $(FUZZ_HDRS) fuzz/standalone.c libmackie.a
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS) $(WARN) $(INC) -Ifuzz $< fuzz/standalone.c libmackie.a -o $@
+
+replay: $(REPLAY_BINS)
+	@ulimit -c 0; rc=0; for h in $(FUZZ_HARNESSES); do \
+	  $(RUN_TEST) $(REPLAY_BUILD)/fuzz_$$h fuzz/corpus/$$h/* && continue; rc=1; \
+	  for i in fuzz/corpus/$$h/*; do \
+	    timeout 10 $(REPLAY_BUILD)/fuzz_$$h $$i >/dev/null 2>&1 || echo "  red on $$i" >&2; done; done; exit $$rc
 
 fuzz: $(FUZZ_BINS)
 
@@ -227,5 +245,5 @@ clean:
 	rm -f $(OBJS) $(OBJS:.o=.d) libmackie.a libmackie.so* *.pc $(TESTS)
 	rm -rf build
 
-.PHONY: all test public-sources shared install install-common install-shared clean fuzz fuzz-run \
-	fuzz-sabotage fuzz-records fuzz-static fuzz-coverage fuzz-corpus fuzz-corpus-check
+.PHONY: all test replay public-sources shared install install-common install-shared clean \
+	fuzz fuzz-run fuzz-sabotage fuzz-records fuzz-static fuzz-coverage fuzz-corpus fuzz-corpus-check

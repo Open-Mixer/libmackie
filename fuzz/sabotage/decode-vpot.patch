@@ -1,4 +1,4 @@
-Breaks the check of fuzz/fuzz_decode.c:213 (`value & 0x40 ? -ticks : ticks` becomes `value & 0x20 ? -ticks : ticks` at src/mackie_codec.c:150).
+Breaks the check of fuzz/fuzz_decode.c:215 (`value & 0x40 ? -ticks : ticks` becomes `value & 0x20 ? -ticks : ticks` at src/mackie_codec.c:150).
 Caught by the seed input "vpot-ccw" of fuzz_decode.
 
 diff --git a/src/mackie_codec.c b/src/mackie_codec.c

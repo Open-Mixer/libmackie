@@ -1,4 +1,4 @@
-Breaks the check of fuzz/fuzz_encode.c:136 (`m->strip_note[button][strip]` becomes `m->strip_note[button][strip ^ 1]` at src/mackie_codec.c:132).
+Breaks the check of fuzz/fuzz_encode.c:137 (`m->strip_note[button][strip]` becomes `m->strip_note[button][strip ^ 1]` at src/mackie_codec.c:132).
 Caught by the seed input "note-strip-3" of fuzz_encode.
 
 diff --git a/src/mackie_codec.c b/src/mackie_codec.c

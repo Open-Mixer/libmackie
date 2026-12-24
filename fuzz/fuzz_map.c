@@ -151,7 +151,15 @@ FUZZ_CHECK check_verdict(const struct fuzz_map *fm)
 	 * mutant: src/mackie_map.c:57 `m->jog_cc > 0x7f` -> `m->jog_cc > 0x3f`
 	 * input: map-jog-127
 	 * mutant: src/mackie_map.c:55 `m->timecode_cc + m->timecode_digits - 1 > 0x7f` -> `m->timecode_cc + m->timecode_digits > 0x7f`
-	 * input: map-display-edge */
+	 * input: map-display-edge
+	 * mutant: src/mackie_map.c:31 `{ 0 }` -> `{ 1 }`
+	 * input: map-note-0
+	 * mutant: src/mackie_map.c:57 `m->jog_cc < -1` -> `m->jog_cc < 0`
+	 * input: map-jog-none
+	 * mutant: src/mackie_map.c:49 `m->vpot_cc[s] > 0x7f` -> `m->vpot_cc[s] >= 0x7f`
+	 * input: map-ccs-127
+	 * mutant: src/mackie_map.c:49 `m->ring_cc[s] > 0x7f` -> `m->ring_cc[s] >= 0x7f`
+	 * input: map-ccs-127 */
 	if (want == SPEC_OK && rc != SPEC_OK)
 		abort();
 	/* Anything else is out of range.
@@ -173,7 +181,15 @@ FUZZ_CHECK check_verdict(const struct fuzz_map *fm)
 	 * mutant: src/mackie_map.c:57 `m->jog_cc < -1` -> `m->jog_cc < -2`
 	 * input: map-jog-minus-2
 	 * mutant: src/mackie_map.c:57 `m->jog_cc > 0x7f` -> `m->jog_cc > 0xff`
-	 * input: map-jog-128 */
+	 * input: map-jog-128
+	 * mutant: src/mackie_map.c:39 `s <= MACKIE_STRIPS` -> `s < MACKIE_STRIPS`
+	 * input: map-touch-last
+	 * mutant: src/mackie_map.c:42 `g = 0` -> `g = 1`
+	 * input: map-global-first
+	 * mutant: src/mackie_map.c:42 `g < MACKIE_GLOBALS` -> `g < MACKIE_GLOBALS - 1`
+	 * input: map-global-last
+	 * mutant: src/mackie_map.c:55 `m->timecode_cc + m->timecode_digits` -> `m->timecode_cc - m->timecode_digits`
+	 * input: map-display-past */
 	if (want == SPEC_E_RANGE && rc != SPEC_E_RANGE)
 		abort();
 }
@@ -223,7 +239,9 @@ FUZZ_CHECK check_usable(const struct fuzz_map *fm)
 	 * mutant: src/mackie_display.c:68 `m->timecode_cc + digits - 1 - i` -> `m->timecode_cc + digits - i`
 	 * input: map-display-edge
 	 * mutant: src/mackie_display.c:68 `m->timecode_cc + digits - 1 - i` -> `m->timecode_cc + digits - 1`
-	 * input: map-display-edge */
+	 * input: map-display-edge
+	 * mutant: src/mackie_display.c:55 `digits < 1` -> `digits < 2`
+	 * input: map-digits-1 */
 	if (bad)
 		abort();
 }
@@ -239,7 +257,13 @@ FUZZ_CHECK check_strerror(int code)
 	 * mutant: src/mackie_map.c:14 `"value out of range"` -> `"value out of bounds"`
 	 * input: strerror-range
 	 * mutant: src/mackie_map.c:16 `"unknown error"` -> `"error"`
-	 * input: strerror-unknown */
+	 * input: strerror-unknown
+	 * mutant: src/mackie_map.c:12 `"invalid argument"` -> `"argument"`
+	 * input: strerror-arg
+	 * mutant: src/mackie_map.c:13 `"output buffer too small"` -> `"buffer too small"`
+	 * input: strerror-space
+	 * mutant: src/mackie_map.c:15 `"message of another kind"` -> `"another message"`
+	 * input: strerror-other-kind */
 	if (strcmp(mackie_strerror(code), want))
 		abort();
 }

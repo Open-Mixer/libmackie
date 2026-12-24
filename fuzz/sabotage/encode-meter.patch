@@ -1,4 +1,4 @@
-Breaks the check of fuzz/fuzz_encode.c:211 (`(unsigned)overload > MACKIE_OVERLOAD_CLEAR` becomes `(unsigned)overload > MACKIE_OVERLOAD_CLEAR + 1` at src/mackie_codec.c:202).
+Breaks the check of fuzz/fuzz_encode.c:212 (`(unsigned)overload > MACKIE_OVERLOAD_CLEAR` becomes `(unsigned)overload > MACKIE_OVERLOAD_CLEAR + 1` at src/mackie_codec.c:202).
 Caught by the seed input "meter-overload-3" of fuzz_encode.
 
 diff --git a/src/mackie_codec.c b/src/mackie_codec.c

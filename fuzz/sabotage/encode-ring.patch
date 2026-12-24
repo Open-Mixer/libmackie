@@ -1,4 +1,4 @@
-Breaks the check of fuzz/fuzz_encode.c:170 (`(unsigned)mode > MACKIE_RING_SPREAD` becomes `(unsigned)mode > MACKIE_RING_SPREAD + 1` at src/mackie_codec.c:184).
+Breaks the check of fuzz/fuzz_encode.c:171 (`(unsigned)mode > MACKIE_RING_SPREAD` becomes `(unsigned)mode > MACKIE_RING_SPREAD + 1` at src/mackie_codec.c:184).
 Caught by the seed input "ring-mode-4" of fuzz_encode.
 
 diff --git a/src/mackie_codec.c b/src/mackie_codec.c

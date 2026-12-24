@@ -1,4 +1,4 @@
-Breaks the check of fuzz/fuzz_encode.c:348 (`i < serial_len && i < MACKIE_SERIAL_LEN` becomes `i < serial_len` at src/mackie_sysex.c:193).
+Breaks the check of fuzz/fuzz_encode.c:361 (`i < serial_len && i < MACKIE_SERIAL_LEN` becomes `i < serial_len` at src/mackie_sysex.c:193).
 Caught by the seed input "reply-long-serial" of fuzz_encode.
 
 diff --git a/src/mackie_sysex.c b/src/mackie_sysex.c

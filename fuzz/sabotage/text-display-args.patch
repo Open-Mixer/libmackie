@@ -1,0 +1,16 @@
+Breaks the check of fuzz/fuzz_text.c:273 (`MACKIE_E_ARG` becomes `MACKIE_E_RANGE` at src/mackie_display.c:53).
+Caught by the seed input "timecode-text" of fuzz_text.
+
+diff --git a/src/mackie_display.c b/src/mackie_display.c
+index 43e508c..a4809d2 100644
+--- a/src/mackie_display.c
++++ b/src/mackie_display.c
+@@ -50,7 +50,7 @@ int mackie_timecode_encode(const struct mackie_map *m, const char *text, struct
+ 	uint32_t cp[MACKIE_DISPLAY_MAX_DIGITS];
+ 
+ 	if (!m || !text || !n || (cap && !out))
+-		return MACKIE_E_ARG;
++		return MACKIE_E_RANGE;
+ 	unsigned digits = m->timecode_digits;
+ 	if (digits < 1 || digits > MACKIE_DISPLAY_MAX_DIGITS)
+ 		return MACKIE_E_RANGE;

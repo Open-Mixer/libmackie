@@ -29,6 +29,9 @@
  *   - assignment: two Control Changes, the left digit's CC (one above) then the right's, the
  *     first two UTF-16 units of the text padded with blanks.
  *   - segment: a character's seven-segment code is the table of spec_seg.
+ *   - display-args: a NULL map, text, count or result of the two display writers is
+ *     MACKIE_E_ARG, a map whose timecode display has no digit or more than 16 is
+ *     MACKIE_E_RANGE, and nothing is written.
  */
 #include <mackie/codec.h>
 
@@ -94,7 +97,25 @@ FUZZ_CHECK check_scribble(const char *text, unsigned offset, uint8_t model)
 	 * mutant: src/mackie_sysex.c:58 `n < LCD_CELLS` -> `n < LCD_CELLS - 1`
 	 * input: scribble-full
 	 * mutant: src/mackie_sysex.c:45 `put(out, cell(chars[i]))` -> `put(out, chars[i] > 0x7e ? 0x3f : cell(chars[i]))`
-	 * input: scribble-utf8 */
+	 * input: scribble-utf8
+	 * mutant: src/mackie_text.c:22 `(c & 0xf0) == 0xe0` -> `(c & 0xf0) <= 0xe0`
+	 * input: utf8-lone-followers
+	 * mutant: src/mackie_text.c:24 `(c & 0xf8) == 0xf0` -> `(c & 0xf0) == 0xf0`
+	 * input: utf8-lead-f9
+	 * mutant: src/mackie_text.c:27 `*p += 1;` -> `*p += 0;`
+	 * input: utf8-lone-followers
+	 * mutant: src/mackie_text.c:31 `!= 0x80` -> `> 0x80`
+	 * input: utf8-cut-short
+	 * mutant: src/mackie_text.c:32 `*p += 1;` -> `*p += -1;`
+	 * input: utf8-cut-short
+	 * mutant: src/mackie_text.c:37 `c < min` -> `0`
+	 * input: utf8-overlong
+	 * mutant: src/mackie_text.c:37 `c > 0x10ffff` -> `0`
+	 * input: utf8-past-last
+	 * mutant: src/mackie_text.c:37 ` || (c >= 0xd800 && c <= 0xdfff)` -> ``
+	 * input: utf8-surrogate
+	 * mutant: src/mackie_text.c:38 `*p += 1;` -> `*p += 2;`
+	 * input: utf8-surrogate */
 	if (rc != SPEC_OK || out.len != wn || memcmp(out.bytes, want, wn))
 		abort();
 }
@@ -134,7 +155,9 @@ FUZZ_CHECK check_strip(const char *text, unsigned strip, unsigned row, uint8_t m
 	 * mutant: src/mackie_sysex.c:77 `u[i] = ' '` -> `u[i] = '_'`
 	 * input: strip-short
 	 * mutant: src/mackie_text.c:71 `i++;` -> ``
-	 * input: strip-astral */
+	 * input: strip-astral
+	 * mutant: src/mackie_text.c:55 `c -= 0x10000` -> `c += 0x10000`
+	 * input: utf8-last */
 	if (rc != SPEC_OK || out.len != wn || memcmp(out.bytes, want, wn))
 		abort();
 }
@@ -226,6 +249,42 @@ FUZZ_CHECK check_segment(uint32_t cp)
 		abort();
 }
 
+FUZZ_CHECK check_display_args(const struct fuzz_map *fm, const char *text)
+{
+	struct mackie_msg out[MACKIE_DISPLAY_MAX_DIGITS];
+	struct mackie_map m = fm->m;
+	size_t n = 0;
+
+	memset(out, 0xa5, sizeof out);
+	/* A NULL map, text, count or result is an argument error and nothing is written.
+	 * contract: include/mackie/codec.h, "a negative code with *out untouched"; protocol.h MACKIE_E_ARG
+	 * mutant: src/mackie_display.c:53 `MACKIE_E_ARG` -> `MACKIE_E_RANGE`
+	 * input: timecode-text
+	 * mutant: src/mackie_display.c:82 `MACKIE_E_ARG` -> `MACKIE_E_RANGE`
+	 * input: assignment-text */
+	if (mackie_timecode_encode(NULL, text, out, MACKIE_DISPLAY_MAX_DIGITS, &n) != SPEC_E_ARG ||
+	    mackie_timecode_encode(&fm->m, NULL, out, MACKIE_DISPLAY_MAX_DIGITS, &n) != SPEC_E_ARG ||
+	    mackie_timecode_encode(&fm->m, text, out, MACKIE_DISPLAY_MAX_DIGITS, NULL) != SPEC_E_ARG ||
+	    mackie_timecode_encode(&fm->m, text, NULL, 1, &n) != SPEC_E_ARG ||
+	    mackie_assignment_encode(NULL, text, out) != SPEC_E_ARG ||
+	    mackie_assignment_encode(&fm->m, NULL, out) != SPEC_E_ARG ||
+	    mackie_assignment_encode(&fm->m, text, NULL) != SPEC_E_ARG ||
+	    !fuzz_all((const uint8_t *)out, sizeof out, 0xa5))
+		abort();
+	m.timecode_digits = 0;
+	int none = mackie_timecode_encode(&m, text, out, MACKIE_DISPLAY_MAX_DIGITS, &n);
+	m.timecode_digits = MACKIE_DISPLAY_MAX_DIGITS + 1;
+	/* A map whose timecode display has no digit, or more than a display can have, is out of
+	 * range and nothing is written.
+	 * contract: include/mackie/protocol.h MACKIE_E_RANGE, mackie_map_check ("display digits 1..MACKIE_DISPLAY_MAX_DIGITS")
+	 * mutant: src/mackie_display.c:56 `MACKIE_E_RANGE` -> `MACKIE_E_ARG`
+	 * input: timecode-text */
+	if (none != SPEC_E_RANGE ||
+	    mackie_timecode_encode(&m, text, out, MACKIE_DISPLAY_MAX_DIGITS, &n) != SPEC_E_RANGE ||
+	    !fuzz_all((const uint8_t *)out, sizeof out, 0xa5))
+		abort();
+}
+
 int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 {
 	struct fuzz_in in;
@@ -245,6 +304,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 		check_timecode(&fm, text, sel & 0x1f);
 		check_assignment(&fm, text);
 		check_segment(num);
+		check_display_args(&fm, text);
 		free(text);
 	}
 	return 0;

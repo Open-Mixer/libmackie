@@ -208,7 +208,9 @@ FUZZ_CHECK check_vpot(const struct fuzz_map *fm, const uint8_t *msg, size_t len)
 	 * mutant: src/mackie_codec.c:162 `(uint8_t)e` -> `(uint8_t)(e ^ 1)`
 	 * input: vpot-cw
 	 * mutant: src/mackie_codec.c:161 `m->vpot_cc[e] == msg[1]` -> `m->vpot_cc[e] != msg[1]`
-	 * input: vpot-cw */
+	 * input: vpot-cw
+	 * mutant: src/mackie_codec.c:158 `len < 3` -> `len != 3`
+	 * input: vpot-long */
 	if (rc != SPEC_OK || v.encoder != enc || v.delta != ((msg[2] & 0x40) ? -(msg[2] & 0x3f) : (msg[2] & 0x3f)))
 		abort();
 }
@@ -234,7 +236,9 @@ FUZZ_CHECK check_jog(const struct fuzz_map *fm, const uint8_t *msg, size_t len)
 	/* The delta reads as a V-Pot's does.
 	 * contract: include/mackie/codec.h mackie_jog_decode
 	 * mutant: src/mackie_codec.c:177 `relative(msg[2])` -> `msg[2] & 0x3f`
-	 * input: jog-ccw */
+	 * input: jog-ccw
+	 * mutant: src/mackie_codec.c:173 `len < 3` -> `len != 3`
+	 * input: jog-long */
 	if (rc != SPEC_OK || delta != ((msg[2] & 0x40) ? -(msg[2] & 0x3f) : (msg[2] & 0x3f)))
 		abort();
 }

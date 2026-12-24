@@ -2,6 +2,6 @@
 # A harness below its floor turns fuzz-coverage red. harness covered-lines
 decode 80
 sysex 46
-text 150
-map 40
+text 163
+map 45
 encode 125

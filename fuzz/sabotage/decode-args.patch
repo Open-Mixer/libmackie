@@ -1,4 +1,4 @@
-Breaks the check of fuzz/fuzz_decode.c:266 (`MACKIE_E_ARG` becomes `MACKIE_E_RANGE` at src/mackie_codec.c:42).
+Breaks the check of fuzz/fuzz_decode.c:270 (`MACKIE_E_ARG` becomes `MACKIE_E_RANGE` at src/mackie_codec.c:42).
 Caught by the seed input "args" of fuzz_decode.
 
 diff --git a/src/mackie_codec.c b/src/mackie_codec.c

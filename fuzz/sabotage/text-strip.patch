@@ -1,4 +1,4 @@
-Breaks the check of fuzz/fuzz_text.c:119 (`row > 1` becomes `row > 2` at src/mackie_sysex.c:72).
+Breaks the check of fuzz/fuzz_text.c:140 (`row > 1` becomes `row > 2` at src/mackie_sysex.c:72).
 Caught by the seed input "strip-row-2" of fuzz_text.
 
 diff --git a/src/mackie_sysex.c b/src/mackie_sysex.c

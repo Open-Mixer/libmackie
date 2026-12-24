@@ -1,4 +1,4 @@
-Breaks the check of fuzz/fuzz_encode.c:314 (`head(out, model, MACKIE_HS_DEVICE_QUERY)` becomes `head(out, model, MACKIE_HS_HOST_CONNECTION_QUERY)` at src/mackie_sysex.c:181).
+Breaks the check of fuzz/fuzz_encode.c:327 (`head(out, model, MACKIE_HS_DEVICE_QUERY)` becomes `head(out, model, MACKIE_HS_HOST_CONNECTION_QUERY)` at src/mackie_sysex.c:181).
 Caught by the seed input "fixed" of fuzz_encode.
 
 diff --git a/src/mackie_sysex.c b/src/mackie_sysex.c

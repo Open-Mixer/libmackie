@@ -1,4 +1,4 @@
-Breaks the check of fuzz/fuzz_decode.c:231 (`m->jog_cc < 0 || msg[1] != m->jog_cc` becomes `msg[1] != (uint8_t)m->jog_cc` at src/mackie_codec.c:175).
+Breaks the check of fuzz/fuzz_decode.c:233 (`m->jog_cc < 0 || msg[1] != m->jog_cc` becomes `msg[1] != (uint8_t)m->jog_cc` at src/mackie_codec.c:175).
 Caught by the seed input "jog-none" of fuzz_decode.
 
 diff --git a/src/mackie_codec.c b/src/mackie_codec.c

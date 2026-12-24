@@ -28,7 +28,8 @@
  *   - meter: D0 <strip & 7, level 0..12 or the overload nibble E or F>; an overload past the
  *     three MACKIE_E_ARG.
  *   - colours: F0 00 00 66 <model> 72 and eight bytes and F7 for exactly eight indexes below
- *     8, MACKIE_E_RANGE for anything else; a colour's index is its place in the wire order.
+ *     8, MACKIE_E_RANGE for anything else, and a value behind the eighth is not looked at; a
+ *     colour's index is its place in the wire order.
  *   - fixed: reset, device query and version request are the bytes the live exchange shows.
  *   - reply: a connection reply is F0 00 00 66 <model> 02, at most 7 bytes of the serial, at
  *     most 4 of the response, F7; a NULL result or a length with no bytes is MACKIE_E_ARG.
@@ -236,6 +237,16 @@ FUZZ_CHECK check_colours(const unsigned *c, size_t n, const char *name, uint8_t 
 	for (size_t i = 0; i < n; i++)
 		if (c[i] >= SPEC_COLOURS)
 			ok = 0;
+	unsigned longer[11];   /* the driver gives at most 10 colours */
+
+	memcpy(longer, c, n * sizeof *c);
+	longer[n] = SPEC_COLOURS;
+	/* The list ends with its n-th colour: a value out of range behind it is not looked at.
+	 * contract: include/mackie/codec.h mackie_scribble_colours_encode
+	 * mutant: src/mackie_sysex.c:113 `i < n` -> `i <= n`
+	 * input: colours-ok */
+	if (ok && mackie_scribble_colours_encode(longer, n, model, &out) != SPEC_OK)
+		abort();
 	memset(&out, 0xa5, sizeof out);
 	was = out;
 	int rc = mackie_scribble_colours_encode(c, n, model, &out);
@@ -262,7 +273,9 @@ FUZZ_CHECK check_colours(const unsigned *c, size_t n, const char *name, uint8_t 
 	 * cyan, white; a name the table does not carry is out of range.
 	 * contract: include/mackie/codec.h mackie_scribble_colours (wire order)
 	 * mutant: src/mackie_sysex.c:101 `strcmp(mackie_scribble_colours[i].name, name) == 0` -> `strncmp(mackie_scribble_colours[i].name, name, 3) == 0`
-	 * input: colour-prefix */
+	 * input: colour-prefix
+	 * mutant: src/mackie_sysex.c:100 `int i = 0` -> `int i = 1`
+	 * input: colour-off */
 	if (mackie_scribble_colour_index(name) != idx || mackie_scribble_colour_index(NULL) != SPEC_E_ARG)
 		abort();
 	int bad = 0;

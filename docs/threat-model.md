@@ -81,9 +81,10 @@ detect it.
 
 ## Fuzz coverage
 
-Each harness in `fuzz/` is built with clang, libFuzzer, ASan and UBSan, and runs for 60 s per
-push and pull request (`.github/workflows/fuzz.yml`). The workflow also enforces sabotage
-patches, mutant records and a coverage floor (`fuzz/README.md`).
+`make test` runs each harness in `fuzz/` once over its stored inputs. On a release tag, or by
+hand, `.github/workflows/fuzz.yml` builds them with clang, libFuzzer, ASan and UBSan and runs
+each for 60 s; it also enforces sabotage patches, mutant records and a coverage floor
+(`fuzz/README.md`).
 
 | Untrusted input | Harness |
 |---|---|
@@ -105,7 +106,7 @@ patches, mutant records and a coverage floor (`fuzz/README.md`).
 - The version-reply text is not checked to be ASCII or free of NUL bytes.
 - The library cannot detect a caller length that does not match the buffer, or a text with no
   NUL terminator. No fuzz harness covers either case.
-- Each harness runs for 60 s in CI. There is no long-running fuzzing campaign.
+- Each harness is fuzzed for 60 s on a release tag. There is no long-running fuzzing campaign.
 
 ## Reporting
 

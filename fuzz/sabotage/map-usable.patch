@@ -1,4 +1,4 @@
-Breaks the check of fuzz/fuzz_map.c:206 (`m->ring_cc[encoder] & 0x7f` becomes `m->ring_cc[encoder] | 0x80` at src/mackie_codec.c:191).
+Breaks the check of fuzz/fuzz_map.c:222 (`m->ring_cc[encoder] & 0x7f` becomes `m->ring_cc[encoder] | 0x80` at src/mackie_codec.c:191).
 Caught by the seed input "map-display-edge" of fuzz_map.
 
 diff --git a/src/mackie_codec.c b/src/mackie_codec.c

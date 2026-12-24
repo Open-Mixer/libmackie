@@ -1,4 +1,4 @@
-Breaks the check of fuzz/fuzz_text.c:84 (`MACKIE_E_ARG` becomes `MACKIE_E_RANGE` at src/mackie_sysex.c:57).
+Breaks the check of fuzz/fuzz_text.c:87 (`MACKIE_E_ARG` becomes `MACKIE_E_RANGE` at src/mackie_sysex.c:57).
 Caught by the seed input "scribble-null" of fuzz_text.
 
 diff --git a/src/mackie_sysex.c b/src/mackie_sysex.c

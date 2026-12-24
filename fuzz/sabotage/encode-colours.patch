@@ -1,4 +1,4 @@
-Breaks the check of fuzz/fuzz_encode.c:257 (`n != MACKIE_STRIPS` becomes `n < MACKIE_STRIPS` at src/mackie_sysex.c:111).
+Breaks the check of fuzz/fuzz_encode.c:268 (`n != MACKIE_STRIPS` becomes `n < MACKIE_STRIPS` at src/mackie_sysex.c:111).
 Caught by the seed input "colours-nine" of fuzz_encode.
 
 diff --git a/src/mackie_sysex.c b/src/mackie_sysex.c

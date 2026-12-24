@@ -4,9 +4,11 @@ libmackie reads what a Mackie Control surface sends and the text a host shows on
 messages (Note On and Off, Pitch Bend, Control Change), the SysEx of the host-connection
 handshake, UTF-8 text for the scribble strips and the seven-segment displays, and the control map
 the host builds. It also encodes what the host sends back. Each of these surfaces has a libFuzzer
-harness here, built with clang under AddressSanitizer and UndefinedBehaviorSanitizer and run in CI on
-every push and pull request (`.github/workflows/fuzz.yml`). The harnesses are written to the build
-contract of OSS Verify (its `docs/build-contract.md`, "The checks of a fuzz target").
+harness here. `make test` builds the harnesses with the ordinary compiler and runs each once over
+its stored inputs, so every build of the package holds the library to every check. On a tag or by
+hand, `.github/workflows/fuzz.yml` builds them with clang under AddressSanitizer and
+UndefinedBehaviorSanitizer and fuzzes. The harnesses are written to the build contract of OSS Verify
+(its `docs/build-contract.md`, "The checks of a fuzz target").
 
 | harness | reads | functions |
 |---|---|---|
@@ -43,6 +45,8 @@ names, in the property its file name names, and by no sanitizer report.
 
 ## Targets
 
+    make replay                  every harness once over its seed corpus, ordinary compiler, no
+                                 sanitizer; part of `make test`
     make fuzz                    build every harness (clang, libFuzzer, ASan, UBSan)
     make fuzz-run FUZZ_TIME=60   fuzz each from its seed corpus; a crash is left in fuzz/findings/
     make fuzz-records            every record met
